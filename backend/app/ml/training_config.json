@@ -1,0 +1,24 @@
+{
+  "model": "mobilenet_v3_small",
+  "weights": null,
+  "expected_class_count": 40,
+  "input_size": 224,
+  "padding_color_rgb": [
+    124,
+    116,
+    104
+  ],
+  "batch_size": 32,
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "license_tier": "commercial",
+  "source_manifest": "datasets/metadata/manifest_commercial.csv",
+  "output_manifest": "datasets/metadata/splits_commercial/split_manifest.csv",
+  "seed": 42,
+  "dhash_threshold": 4,
+  "max_per_class": null,
+  "total_classes_present": 60,
+  "total_included": 874,
+  "split_counts": {
+    "test": 139,
+    "train": 566,
+    "val": 169
+  },
+  "license_categories_present": {
+    "open_commercial": 874
+  },
+  "excluded_count": 24,
+  "excluded_reasons": {
+    "oversized_image": 24
+  },
+  "leakage_checks_passed": true,
+  "per_class_counts": {
+    "Aloe Vera": {
+      "train": 32,
+      "val": 8,
+      "test": 6
+    },
+    "Amla": {
+      "train": 23,
+      "val": 5,
+      "test": 5
+    },
+    "Amruta Balli": {
+      "train": 32,
+      "val": 7,
+      "test": 8
+    },
+    "Arali": {
+      "train": 35,
+      "val": 11,
+      "test": 6
+    },
+    "Ashoka": {
+      "train": 17,
+      "val": 7,
+      "test": 2
+    },
+    "Ashwagandha": {
+      "train": 17,
+      "val": 1,
+      "test": 9
+    },
+    "Avocado": {
+      "train": 10,
+      "val": 2,
+      "test": 2
+    },
+    "Bamboo": {
+      "train": 18,
+      "val": 3,
+      "test": 3
+    },
+    "Basale": {
+      "train": 12,
+      "val": 2,
+      "test": 3
+    },
+    "Betel": {
+      "train": 7,
+      "val": 2,
+      "test": 1
+    },
+    "Betel Nut": {
+      "train": 6,
+      "val": 2,
+      "test": 2
+    },
+    "Brahmi": {
+      "train": 9,
+      "val": 4,
+      "test": 1
+    },
+    "Castor": {
+      "train": 8,
+      "val": 1,
+      "test": 1
+    },
+    "Curry Leaf": {
+      "train": 6,
+      "val": 2,
+      "test": 1
+    },
+    "Doddapatre": {
+      "train": 6,
+      "val": 1,
+      "test": 1
+    },
+    "Ekka": {
+      "train": 4,
+      "val": 5,
+      "test": 1
+    },
+    "Ganike": {
+      "train": 11,
+      "val": 2,
+      "test": 2
+    },
+    "Guava": {
+      "train": 7,
+      "val": 2,
+      "test": 1
+    },
+    "Geranium": {
+      "train": 7,
+      "val": 1,
+      "test": 2
+    },
+    "Henna": {
+      "train": 7,
+      "val": 2,
+      "test": 1
+    },
+    "Hibiscus": {
+      "train": 5,
+      "val": 1,
+      "test": 1
+    },
+    "Honge": {
+      "train": 7,
+      "val": 2,
+      "test": 1
+    },
+    "Insulin Plant": {
+      "train": 2,
+      "val": 1,
+      "test": 3
+    },
+    "Jasmine": {
+      "train": 1,
+      "val": 0,
+      "test": 0
+    },
+    "Lemon": {
+      "train": 1,
+      "val": 1,
+      "test": 2
+    },
+    "Lemongrass": {
+      "train": 5,
+      "val": 2,
+      "test": 1
+    },
+    "Mango": {
+      "train": 8,
+      "val": 1,
+      "test": 1
+    },
+    "Mint": {
+      "train": 13,
+      "val": 4,
+      "test": 7
+    },
+    "Nagadali": {
+      "train": 4,
+      "val": 3,
+      "test": 2
+    },
+    "Neem": {
+      "train": 22,
+      "val": 4,
+      "test": 4
+    },
+    "Nithyapushpa": {
+      "train": 8,
+      "val": 1,
+      "test": 1
+    },
+    "Nooni": {
+      "train": 5,
+      "val": 2,
+      "test": 3
+    },
+    "Papaya": {
+      "train": 6,
+      "val": 3,
+      "test": 1
+    },
+    "Pepper": {
+      "train": 7,
+      "val": 2,
+      "test": 1
+    },
+    "Pomegranate": {
+      "train": 2,
+      "val": 3,
+      "test": 5
+    },
+    "Raktachandini": {
+      "train": 6,
+      "val": 1,
+      "test": 3
+    },
+    "Rose": {
+      "train": 2,
+      "val": 5,
+      "test": 3
+    },
+    "Sapota": {
+      "train": 8,
+      "val": 1,
+      "test": 1
+    },
+    "Tulsi": {
+      "train": 17,
+      "val": 4,
+      "test": 4
+    },
+    "Wood Sorrel": {
+      "train": 19,
+      "val": 5,
+      "test": 4
+    },
+    "Turmeric": {
+      "train": 24,
+      "val": 6,
+      "test": 5
+    },
+    "Bhringraj": {
+      "train": 11,
+      "val": 2,
+      "test": 2
+    },
+    "Vasaka": {
+      "train": 4,
+      "val": 5,
+      "test": 1
+    },
+    "Bael": {
+      "train": 10,
+      "val": 2,
+      "test": 0
+    },
+    "Parijat": {
+      "train": 6,
+      "val": 2,
+      "test": 2
+    },
+    "Pirandai": {
+      "train": 7,
+      "val": 2,
+      "test": 1
+    },
+    "Keezhanelli": {
+      "train": 9,
+      "val": 1,
+      "test": 4
+    },
+    "Avaram": {
+      "train": 7,
+      "val": 1,
+      "test": 2
+    },
+    "Thuthi": {
+      "train": 4,
+      "val": 5,
+      "test": 1
+    },
+    "Sirupeelai": {
+      "train": 7,
+      "val": 2,
+      "test": 1
+    },
+    "Agathi": {
+      "train": 2,
+      "val": 1,
+      "test": 1
+    },
+    "Ber": {
+      "train": 4,
+      "val": 4,
+      "test": 2
+    },
+    "Custard Apple": {
+      "train": 8,
+      "val": 1,
+      "test": 1
+    },
+    "Jackfruit": {
+      "train": 4,
+      "val": 3,
+      "test": 3
+    },
+    "Kachnar": {
+      "train": 7,
+      "val": 2,
+      "test": 1
+    },
+    "Satyanashi": {
+      "train": 6,
+      "val": 3,
+      "test": 1
+    },
+    "Barleria": {
+      "train": 4,
+      "val": 5,
+      "test": 1
+    },
+    "Canna": {
+      "train": 5,
+      "val": 4,
+      "test": 1
+    },
+    "Ixora": {
+      "train": 7,
+      "val": 1,
+      "test": 2
+    },
+    "Lantana": {
+      "train": 8,
+      "val": 1,
+      "test": 1
+    }
+  }
+}

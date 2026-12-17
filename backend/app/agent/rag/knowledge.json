@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "source_id": "USU-VEG-POWDERY-MILDEW",
+      "title": "Powdery Mildew on Vegetables",
+      "publisher": "Utah State University Extension, Utah Plant Pest Diagnostic Lab",
+      "url": "https://extension.usu.edu/planthealth/ipm/notes_ag/veg-powdery-mildew",
+      "passages": [
+        {
+          "passage_id": "P1",
+          "text": "On vegetable crops, including tomato, powdery mildew can appear as white powdery patches on leaf surfaces. Early infections may begin as small white spots and spread; affected leaves can yellow and wilt. White discoloration alone is not enough to diagnose mildew. Check both leaf surfaces, especially lower foliage. Warm conditions, humid canopies, and poor airflow favor the disease."
+        },
+        {
+          "passage_id": "P2",
+          "text": "For vegetable powdery mildew, the extension guidance recommends regular scouting, checking leaf undersides and lower leaves, and improving air movement by increasing plant spacing. Morning irrigation or drip irrigation can reduce evening canopy humidity."
+        }
+      ]
+    },
+    {
+      "source_id": "UMN-TOMATO-EARLY-BLIGHT",
+      "title": "Early blight in tomato and potato",
+      "publisher": "University of Minnesota Extension",
+      "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/early-blight-in-tomato-and-potato",
+      "passages": [
+        {
+          "passage_id": "P1",
+          "text": "Tomato early blight often begins on older foliage near the ground. Spots are round and brown; larger lesions may develop target-like concentric rings and yellow tissue around them. Several causes can produce similar leaf symptoms, so spots alone do not confirm early blight."
+        },
+        {
+          "passage_id": "P2",
+          "text": "For tomato early blight management, University of Minnesota Extension recommends mulch between soil and foliage, watering at the plant base, improving airflow, and removing affected leaves carefully. In home gardens, do not remove more than one third of the plant's leaves at once; keep foliage dry and clean tools after handling affected leaves."
+        }
+      ]
+    },
+    {
+      "source_id": "UMN-TOMATO-LEAF-SPOTS",
+      "title": "Tomato leaf spot diseases",
+      "publisher": "University of Minnesota Extension",
+      "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases",
+      "passages": [
+        {
+          "passage_id": "P1",
+          "text": "Septoria leaf spot, early blight, and bacterial spot can be difficult to tell apart in their earliest stages. Tomato leaf spots commonly begin on lower leaves; brown to black round spots are a useful observation, but they do not identify a single disease by themselves."
+        },
+        {
+          "passage_id": "P2",
+          "text": "For common tomato leaf spot problems, keep foliage dry, water the soil rather than the leaves, improve airflow, and remove spotted leaves early. The extension notes that most home garden tomatoes do not need fungicide treatment for leaf spot diseases; use non-chemical cultural practices first."
+        }
+      ]
+    },
+    {
+      "source_id": "UMN-VEGETABLE-NUTRIENT-SYMPTOMS",
+      "title": "Quick guide to fertilizing plants",
+      "publisher": "University of Minnesota Extension",
+      "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/quick-guide-to-fertilizing-plants",
+      "passages": [
+        {
+          "passage_id": "P1",
+          "text": "Yellowing on older, lower leaves can be a sign of nitrogen deficiency, but nutrient problems often look alike and can have several causes. A soil test is the best way to assess nutrient availability. Avoid diagnosing a deficiency from leaf color alone or adding fertilizer without considering soil test results and plant needs; excess fertilizer can damage plants and the environment."
+        }
+      ]
+    },
+    {
+      "source_id": "UMN-TOMATO-LEAF-MOLD",
+      "title": "Tomato leaf mold",
+      "publisher": "University of Minnesota Extension",
+      "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold",
+      "passages": [
+        {
+          "passage_id": "P1",
+          "text": "Tomato leaf mold often affects the oldest leaves first. Pale green-yellow spots appear on the upper leaf surface, with olive-green to brown velvety growth underneath those spots. High humidity favors severe outbreaks, and this disease is more typical of greenhouses and high tunnels than home gardens. Yellowing alone is not enough to identify leaf mold."
+        }
+      ]
+    }
+  ]
+}

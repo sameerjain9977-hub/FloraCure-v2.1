@@ -1,0 +1,49 @@
+{
+  "source_manifest": "datasets/metadata/image_manifest.csv",
+  "total_manifest_rows": 3761,
+  "unique_selected_images": 3751,
+  "commercial_compatible": {
+    "count": 898,
+    "manifest": "datasets/metadata/manifest_commercial.csv",
+    "directory": "datasets/licensed/commercial",
+    "licenses": {
+      "CC-BY": 132,
+      "CC0": 22,
+      "CC-BY-SA": 15,
+      "CC-BY 4.0": 64,
+      "CC BY-SA 4.0": 24,
+      "CC0 1.0": 15,
+      "cc-by": 471,
+      "cc-by-sa": 99,
+      "http://creativecommons.org/licenses/by/4.0/": 33,
+      "cc0": 10,
+      "catou_3 (cc-by-sa)": 1,
+      "http://creativecommons.org/publicdomain/zero/1.0/": 12
+    },
+    "sources": {
+      "iNaturalist": 749,
+      "GBIF": 149
+    }
+  },
+  "non_commercial": {
+    "count": 2853,
+    "manifest": "datasets/metadata/manifest_non_commercial.csv",
+    "directory": "datasets/licensed/non_commercial",
+    "licenses": {
+      "CC BY-NC 4.0": 2,
+      "CC-BY-NC": 225,
+      "cc-by-nc": 2626
+    },
+    "sources": {
+      "GBIF": 2,
+      "iNaturalist": 2851
+    }
+  },
+  "quarantined": {
+    "count": 10,
+    "manifest": "datasets/metadata/manifest_license_quarantine.csv"
+  },
+  "accounted_manifest_rows": 3761,
+  "skipped_count": 0,
+  "skipped_reasons": {}
+}

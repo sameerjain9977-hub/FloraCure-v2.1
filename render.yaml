@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: floracure-api
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install --upgrade pip &&
+      pip install --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements.txt
+    startCommand: >-
+      alembic upgrade head &&
+      python -m backend.scripts.seed_herbs &&
+      uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: APP_NAME
+        value: FloraCure Botanical Intelligence API
+      - key: APP_VERSION
+        value: 2.1.0
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        value: sqlite:///./floracure_v2.db
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://your-vercel-app.vercel.app
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://.*\.vercel\.app$
+      - key: MODEL_CHECKPOINT_PATH
+        value: backend/app/ml/checkpoints/best_model.pt
+      - key: MODEL_DEVICE
+        value: cpu
+      - key: AI_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-1.5-flash

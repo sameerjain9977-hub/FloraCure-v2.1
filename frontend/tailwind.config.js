@@ -1,0 +1,87 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        botanical: {
+          50: '#EDF5EF',
+          100: '#DCECE0',
+          200: '#C4E0CD',
+          300: '#A8CDB4',
+          400: '#6FB98F',
+          500: '#329B68',
+          600: '#27834A',
+          700: '#206B3E',
+          800: '#1B5A37',
+          900: '#174C35',
+          950: '#0D2B1E',
+        },
+        sage: {
+          50: '#F4F9F5',
+          100: '#EDF5EF',
+          200: '#D4E9DA',
+          300: '#A8CDB4',
+          400: '#7CB693',
+          500: '#329B68',
+          600: '#27834A',
+          700: '#1F6A3C',
+          800: '#174C35',
+          900: '#113827',
+        },
+        forest: {
+          DEFAULT: '#174C35',
+          primary: '#27834A',
+          emerald: '#329B68',
+          ink: '#193529',
+          muted: '#718477',
+          dark: '#0B1712',
+        },
+        ivory: {
+          50: '#FFFFFF',
+          100: '#F7FAF7',
+          200: '#EDF5EF',
+          300: '#E2EFE5',
+        },
+      },
+      fontFamily: {
+        sans: [
+          '"Plus Jakarta Sans"',
+          'Inter',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"Segoe UI"',
+          'Roboto',
+          'Helvetica',
+          'Arial',
+          'sans-serif',
+        ],
+        serif: [
+          '"Fraunces"',
+          '"Playfair Display"',
+          'Georgia',
+          'Cambria',
+          '"Times New Roman"',
+          'serif',
+        ],
+      },
+      boxShadow: {
+        'subtle': '0 2px 10px -2px rgba(23, 76, 53, 0.05), 0 1px 3px 0 rgba(23, 76, 53, 0.03)',
+        'glass': '0 8px 32px -6px rgba(23, 76, 53, 0.08), 0 2px 8px -2px rgba(23, 76, 53, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
+        'glass-hover': '0 16px 40px -8px rgba(23, 76, 53, 0.14), 0 4px 12px -2px rgba(39, 131, 74, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+        'botanical': '0 6px 24px -4px rgba(23, 76, 53, 0.10), 0 2px 6px -1px rgba(23, 76, 53, 0.04)',
+        'elevated': '0 20px 45px -10px rgba(13, 43, 30, 0.15), 0 6px 14px -3px rgba(23, 76, 53, 0.06)',
+        'glow-emerald': '0 8px 24px -4px rgba(50, 155, 104, 0.35)',
+      },
+      backdropBlur: {
+        xs: '4px',
+        glass: '18px',
+      },
+    },
+  },
+  plugins: [],
+}

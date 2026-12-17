@@ -1,0 +1,59 @@
+# ==============================================================================
+# FloraCure v2.1 — Docker Build Ignore Configuration
+# ==============================================================================
+
+# Git & Version Control
+.git/
+.gitignore
+.github/
+
+# Python Virtual Environments & Bytecode
+venv/
+env/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local Environment Secrets & Keys
+.env
+.env.*
+*.pem
+*.key
+
+# Local SQLite Databases
+*.db
+*.sqlite
+*.sqlite3
+floracure_v2.db
+
+# Runtime User Uploads (mounted via volumes)
+uploads/
+
+# Node & Frontend Build Artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.node_bin/
+
+# IDE & OS Metadata
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Documentation and Scratch
+docs/screenshots/
+scratch/
+
+# Development-only backend sources and local training data
+backend/tests/
+backend/scripts/
+backend/app/dataset_tools/
+backend/app/ml/pipeline/
+datasets/

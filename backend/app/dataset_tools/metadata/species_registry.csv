@@ -1,0 +1,61 @@
+common_name,accepted_scientific_name,synonyms,gbif_taxon_key,inaturalist_taxon_id,dataset_class_matches,verification_status,gbif_status,notes
+Aloe Vera,Aloe vera,Aloe barbadensis,2777724,126882,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Amla,Phyllanthus emblica,Emblica officinalis,5381660,68666,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Amruta Balli,Tinospora cordifolia,Menispermum cordifolium,7520328,702441,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Arali,Ficus religiosa,,5361935,127514,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Ashoka,Saraca asoca,Saraca indica,7458904,181406,DIMPSAR;CIMPD,canonical_dimpsar,ACCEPTED,
+Ashwagandha,Withania somnifera,Physalis somnifera,2928840,182191,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Avocado,Persea americana,Laurus persea,3034046,62831,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Bamboo,Bambusa vulgaris,,7661971,122530,DIMPSAR;CIMPD,canonical_dimpsar,ACCEPTED,
+Basale,Basella alba,Basella rubra,3083504,159191,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Betel,Piper betle,Chavica betle,4187904,347653,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Betel Nut,Areca catechu,,2736531,83108,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Brahmi,Bacopa monnieri,Herpestis monnieria,3171169,75732,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Castor,Ricinus communis,,5380041,56739,DIMPSAR;SIMPD,canonical_dimpsar,ACCEPTED,
+Curry Leaf,Murraya koenigii,Bergera koenigii,5421333,1579705,DIMPSAR;CIMPD;SIMPD,canonical_dimpsar,ACCEPTED,
+Doddapatre,Coleus amboinicus,Plectranthus amboinicus,5341313,963468,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Ekka,Calotropis gigantea,Asclepias gigantea,3579089,120917,DIMPSAR;SIMPD,canonical_dimpsar,ACCEPTED,
+Ganike,Solanum nigrum,,9150405,1351686,DIMPSAR;CIMPD,canonical_dimpsar,ACCEPTED,
+Guava,Psidium guajava,,5420380,62859,DIMPSAR;CIMPD,canonical_dimpsar,ACCEPTED,
+Geranium,Pelargonium graveolens,,2891608,127298,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Henna,Lawsonia inermis,Lawsonia alba,5420912,285378,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Hibiscus,Hibiscus rosa-sinensis,,3152559,1628098,DIMPSAR;CIMPD;SIMPD,canonical_dimpsar,ACCEPTED,
+Honge,Pongamia pinnata,Millettia pinnata,2965911,1609449,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Insulin Plant,Chamaecostus cuspidatus,Costus igneus,2757024,504066,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Jasmine,Jasminum sambac,Nyctanthes sambac,7587215,135425,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Lemon,Citrus limon,Citrus medica var. limon,7647136,331124,DIMPSAR;CIMPD,canonical_dimpsar,ACCEPTED,
+Lemongrass,Cymbopogon citratus,Andropogon citratus,2705275,123728,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Mango,Mangifera indica,,3190638,48872,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Mint,Mentha spicata,Mentha viridis,2927175,62652,DIMPSAR;CIMPD,canonical_dimpsar,ACCEPTED,
+Nagadali,Ruta graveolens,,3190382,147294,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Neem,Azadirachta indica,Melia azadirachta,3190474,319135,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Nithyapushpa,Catharanthus roseus,Vinca rosea,3169830,62924,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Nooni,Morinda citrifolia,,5339879,121022,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Papaya,Carica papaya,,2874484,62811,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Pepper,Piper nigrum,,3086357,83583,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Pomegranate,Punica granatum,,5420901,58300,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Raktachandini,Pterocarpus santalinus,,5708628,442817,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Rose,Rosa damascena,,7390572,1455863,DIMPSAR;CIMPD,canonical_dimpsar,ACCEPTED,
+Sapota,Manilkara zapota,Achras zapota,2885158,165144,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Tulsi,Ocimum tenuiflorum,Ocimum sanctum,2927100,181060,DIMPSAR;CIMPD;SIMPD,canonical_dimpsar,ACCEPTED,
+Wood Sorrel,Oxalis corniculata,,8427624,53168,DIMPSAR,canonical_dimpsar,ACCEPTED,
+Turmeric,Curcuma longa,Curcuma domestica,2757624,119386,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Bhringraj,Eclipta prostrata,Eclipta alba,5384950,76765,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Vasaka,Justicia adhatoda,Adhatoda vasica,3173105,431176,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Bael,Aegle marmelos,,5421195,325928,CIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Parijat,Nyctanthes arbor-tristis,,3683008,344151,CIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Pirandai,Cissus quadrangularis,Vitis quadrangularis,7130673,342728,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Keezhanelli,Phyllanthus amarus,Phyllanthus niruri,5382589,166747,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Avaram,Senna auriculata,Cassia auriculata,2956966,553661,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Thuthi,Abutilon indicum,Sida indica,3152634,157844,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Sirupeelai,Aerva lanata,Achyranthes lanata,3085014,1394893,SIMPD,proposed_addition,SYNONYM,Proposed addition from regional medicinal flora; pending final user signoff.
+Agathi,Sesbania grandiflora,Agati grandiflora,8281950,168863,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Ber,Ziziphus mauritiana,Rhamnus jujuba,3039424,123697,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Custard Apple,Annona squamosa,,5407099,69973,CIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Jackfruit,Artocarpus heterophyllus,Artocarpus integrifolius,2984565,123003,CIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Kachnar,Bauhinia variegata,,2953251,68225,CIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Satyanashi,Argemone mexicana,,2888485,128533,CIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Barleria,Barleria cristata,,3173128,159175,CIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Canna,Canna indica,,8034409,146643,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Ixora,Ixora coccinea,,8793122,133309,SIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.
+Lantana,Lantana camara,,2925303,50333,CIMPD,proposed_addition,ACCEPTED,Proposed addition from regional medicinal flora; pending final user signoff.

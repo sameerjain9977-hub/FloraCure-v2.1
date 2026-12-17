@@ -1,0 +1,122 @@
+# ==============================================================================
+# FloraCure v2.1 — Git Ignore Configuration
+# ==============================================================================
+
+# Python & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+.env/
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+.env.local
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+
+# Database & Storage
+*.db
+*.sqlite
+*.sqlite3
+floracure_v2.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Node & Frontend
+node_modules/
+frontend/dist/
+frontend/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.node_bin/
+
+# IDE & OS Metadata
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Runtime Uploads, Generated Media & Sensitive Screenshots
+uploads/
+uploads/**
+docs/screenshots/**/*.png
+
+# Logs
+*.log
+logs/
+
+# Scratch & Temporary Files
+scratch/
+*.tmp
+*.bak
+
+# Docker Local Overrides
+docker-compose.override.yml
+
+# Machine Learning: Raw Datasets, Large Archives & Intermediate Training Runs
+# (Metadata CSVs under datasets/metadata/ and backend/app/dataset_tools/metadata/ remain trackable)
+datasets/raw/
+datasets/selected/
+datasets/licensed/
+datasets/candidates/
+datasets/review/
+datasets/rejected/
+datasets/quarantine/
+*.tar.gz
+*.zip
+*.7z
+runs/
+wandb/
+lightning_logs/
+backend/app/ml/experiments/
+*.pt
+*.pth
+*.ckpt

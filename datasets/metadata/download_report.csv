@@ -1,0 +1,61 @@
+species_index,common_name,accepted_scientific_name,verification_status,inat_research_grade_available,gbif_still_images_available,simpd_images_available,cimpd_images_available,recommended_target_sample_size,recommended_primary_source,data_collection_readiness
+1,Aloe Vera,Aloe vera,canonical_dimpsar,49789,3180,145,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+2,Amla,Phyllanthus emblica,canonical_dimpsar,3535,2168,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+3,Amruta Balli,Tinospora cordifolia,canonical_dimpsar,2243,467,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+4,Arali,Ficus religiosa,canonical_dimpsar,15154,5327,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+5,Ashoka,Saraca asoca,canonical_dimpsar,1456,521,0,346,150,CIMPD + iNaturalist,READY FOR COLLECTION
+6,Ashwagandha,Withania somnifera,canonical_dimpsar,2486,4172,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+7,Avocado,Persea americana,canonical_dimpsar,25136,6550,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+8,Bamboo,Bambusa vulgaris,canonical_dimpsar,14540,3432,0,102,150,CIMPD + iNaturalist,READY FOR COLLECTION
+9,Basale,Basella alba,canonical_dimpsar,4642,2854,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+10,Betel,Piper betle,canonical_dimpsar,2880,1964,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+11,Betel Nut,Areca catechu,canonical_dimpsar,3347,957,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+12,Brahmi,Bacopa monnieri,canonical_dimpsar,14430,12037,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+13,Castor,Ricinus communis,canonical_dimpsar,84735,60930,109,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+14,Curry Leaf,Murraya koenigii,canonical_dimpsar,6363,1814,118,600,150,CIMPD + SIMPD + iNaturalist,READY FOR COLLECTION
+15,Doddapatre,Coleus amboinicus,canonical_dimpsar,11638,1410,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+16,Ekka,Calotropis gigantea,canonical_dimpsar,17233,8227,106,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+17,Ganike,Solanum nigrum,canonical_dimpsar,157565,66460,0,651,150,CIMPD + iNaturalist,READY FOR COLLECTION
+18,Guava,Psidium guajava,canonical_dimpsar,29430,15973,0,189,150,CIMPD + iNaturalist,READY FOR COLLECTION
+19,Geranium,Pelargonium graveolens,canonical_dimpsar,4925,455,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+20,Henna,Lawsonia inermis,canonical_dimpsar,2087,1997,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+21,Hibiscus,Hibiscus rosa-sinensis,canonical_dimpsar,71824,5238,113,167,150,CIMPD + SIMPD + iNaturalist,READY FOR COLLECTION
+22,Honge,Pongamia pinnata,canonical_dimpsar,13299,7181,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+23,Insulin Plant,Chamaecostus cuspidatus,canonical_dimpsar,112,80,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+24,Jasmine,Jasminum sambac,canonical_dimpsar,6794,1158,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+25,Lemon,Citrus limon,canonical_dimpsar,17744,1142,0,172,150,CIMPD + iNaturalist,READY FOR COLLECTION
+26,Lemongrass,Cymbopogon citratus,canonical_dimpsar,10007,1286,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+27,Mango,Mangifera indica,canonical_dimpsar,41967,11829,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+28,Mint,Mentha spicata,canonical_dimpsar,25624,11939,0,240,150,CIMPD + iNaturalist,READY FOR COLLECTION
+29,Nagadali,Ruta graveolens,canonical_dimpsar,6963,3746,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+30,Neem,Azadirachta indica,canonical_dimpsar,22297,9667,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+31,Nithyapushpa,Catharanthus roseus,canonical_dimpsar,75875,24923,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+32,Nooni,Morinda citrifolia,canonical_dimpsar,18777,12361,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+33,Papaya,Carica papaya,canonical_dimpsar,44229,18886,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+34,Pepper,Piper nigrum,canonical_dimpsar,1819,1504,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+35,Pomegranate,Punica granatum,canonical_dimpsar,35552,14393,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+36,Raktachandini,Pterocarpus santalinus,canonical_dimpsar,322,143,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+37,Rose,Rosa damascena,canonical_dimpsar,242,337,0,244,150,CIMPD + iNaturalist,READY FOR COLLECTION
+38,Sapota,Manilkara zapota,canonical_dimpsar,7200,3657,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+39,Tulsi,Ocimum tenuiflorum,canonical_dimpsar,6647,2423,102,555,150,CIMPD + SIMPD + iNaturalist,READY FOR COLLECTION
+40,Wood Sorrel,Oxalis corniculata,canonical_dimpsar,82720,70565,0,0,150,iNaturalist (CC-BY/CC0),READY FOR COLLECTION
+41,Turmeric,Curcuma longa,proposed_addition,3956,1164,110,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+42,Bhringraj,Eclipta prostrata,proposed_addition,25448,22872,208,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+43,Vasaka,Justicia adhatoda,proposed_addition,1966,1034,100,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+44,Bael,Aegle marmelos,proposed_addition,2695,873,0,559,150,CIMPD + iNaturalist,READY FOR COLLECTION
+45,Parijat,Nyctanthes arbor-tristis,proposed_addition,1954,1040,0,510,150,CIMPD + iNaturalist,READY FOR COLLECTION
+46,Pirandai,Cissus quadrangularis,proposed_addition,1970,1793,134,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+47,Keezhanelli,Phyllanthus amarus,proposed_addition,5267,4473,111,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+48,Avaram,Senna auriculata,proposed_addition,2166,1060,125,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+49,Thuthi,Abutilon indicum,proposed_addition,3894,3663,165,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+50,Sirupeelai,Aerva lanata,proposed_addition,1209,2131,119,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+51,Agathi,Sesbania grandiflora,proposed_addition,1017,858,91,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+52,Ber,Ziziphus mauritiana,proposed_addition,4331,3818,92,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+53,Custard Apple,Annona squamosa,proposed_addition,7137,3167,0,622,150,CIMPD + iNaturalist,READY FOR COLLECTION
+54,Jackfruit,Artocarpus heterophyllus,proposed_addition,15056,4078,0,298,150,CIMPD + iNaturalist,READY FOR COLLECTION
+55,Kachnar,Bauhinia variegata,proposed_addition,17602,2819,0,509,150,CIMPD + iNaturalist,READY FOR COLLECTION
+56,Satyanashi,Argemone mexicana,proposed_addition,11208,9982,0,518,150,CIMPD + iNaturalist,READY FOR COLLECTION
+57,Barleria,Barleria cristata,proposed_addition,2350,1727,0,284,150,CIMPD + iNaturalist,READY FOR COLLECTION
+58,Canna,Canna indica,proposed_addition,28612,11808,149,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+59,Ixora,Ixora coccinea,proposed_addition,39977,2278,114,0,150,SIMPD + iNaturalist,READY FOR COLLECTION
+60,Lantana,Lantana camara,proposed_addition,103042,48823,0,669,150,CIMPD + iNaturalist,READY FOR COLLECTION

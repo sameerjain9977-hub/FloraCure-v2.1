@@ -1,0 +1,302 @@
+[
+  {
+    "class_index": 0,
+    "common_name": "Aloe Vera",
+    "scientific_name": "Aloe vera"
+  },
+  {
+    "class_index": 1,
+    "common_name": "Amla",
+    "scientific_name": "Phyllanthus emblica"
+  },
+  {
+    "class_index": 2,
+    "common_name": "Amruta Balli",
+    "scientific_name": "Tinospora cordifolia"
+  },
+  {
+    "class_index": 3,
+    "common_name": "Arali",
+    "scientific_name": "Ficus religiosa"
+  },
+  {
+    "class_index": 4,
+    "common_name": "Ashoka",
+    "scientific_name": "Saraca asoca"
+  },
+  {
+    "class_index": 5,
+    "common_name": "Ashwagandha",
+    "scientific_name": "Withania somnifera"
+  },
+  {
+    "class_index": 6,
+    "common_name": "Avocado",
+    "scientific_name": "Persea americana"
+  },
+  {
+    "class_index": 7,
+    "common_name": "Bamboo",
+    "scientific_name": "Bambusa vulgaris"
+  },
+  {
+    "class_index": 8,
+    "common_name": "Basale",
+    "scientific_name": "Basella alba"
+  },
+  {
+    "class_index": 9,
+    "common_name": "Betel",
+    "scientific_name": "Piper betle"
+  },
+  {
+    "class_index": 10,
+    "common_name": "Betel Nut",
+    "scientific_name": "Areca catechu"
+  },
+  {
+    "class_index": 11,
+    "common_name": "Brahmi",
+    "scientific_name": "Bacopa monnieri"
+  },
+  {
+    "class_index": 12,
+    "common_name": "Castor",
+    "scientific_name": "Ricinus communis"
+  },
+  {
+    "class_index": 13,
+    "common_name": "Curry Leaf",
+    "scientific_name": "Murraya koenigii"
+  },
+  {
+    "class_index": 14,
+    "common_name": "Doddapatre",
+    "scientific_name": "Coleus amboinicus"
+  },
+  {
+    "class_index": 15,
+    "common_name": "Ekka",
+    "scientific_name": "Calotropis gigantea"
+  },
+  {
+    "class_index": 16,
+    "common_name": "Ganike",
+    "scientific_name": "Solanum nigrum"
+  },
+  {
+    "class_index": 17,
+    "common_name": "Guava",
+    "scientific_name": "Psidium guajava"
+  },
+  {
+    "class_index": 18,
+    "common_name": "Geranium",
+    "scientific_name": "Pelargonium graveolens"
+  },
+  {
+    "class_index": 19,
+    "common_name": "Henna",
+    "scientific_name": "Lawsonia inermis"
+  },
+  {
+    "class_index": 20,
+    "common_name": "Hibiscus",
+    "scientific_name": "Hibiscus rosa-sinensis"
+  },
+  {
+    "class_index": 21,
+    "common_name": "Honge",
+    "scientific_name": "Pongamia pinnata"
+  },
+  {
+    "class_index": 22,
+    "common_name": "Insulin Plant",
+    "scientific_name": "Chamaecostus cuspidatus"
+  },
+  {
+    "class_index": 23,
+    "common_name": "Jasmine",
+    "scientific_name": "Jasminum sambac"
+  },
+  {
+    "class_index": 24,
+    "common_name": "Lemon",
+    "scientific_name": "Citrus limon"
+  },
+  {
+    "class_index": 25,
+    "common_name": "Lemongrass",
+    "scientific_name": "Cymbopogon citratus"
+  },
+  {
+    "class_index": 26,
+    "common_name": "Mango",
+    "scientific_name": "Mangifera indica"
+  },
+  {
+    "class_index": 27,
+    "common_name": "Mint",
+    "scientific_name": "Mentha spicata"
+  },
+  {
+    "class_index": 28,
+    "common_name": "Nagadali",
+    "scientific_name": "Ruta graveolens"
+  },
+  {
+    "class_index": 29,
+    "common_name": "Neem",
+    "scientific_name": "Azadirachta indica"
+  },
+  {
+    "class_index": 30,
+    "common_name": "Nithyapushpa",
+    "scientific_name": "Catharanthus roseus"
+  },
+  {
+    "class_index": 31,
+    "common_name": "Nooni",
+    "scientific_name": "Morinda citrifolia"
+  },
+  {
+    "class_index": 32,
+    "common_name": "Papaya",
+    "scientific_name": "Carica papaya"
+  },
+  {
+    "class_index": 33,
+    "common_name": "Pepper",
+    "scientific_name": "Piper nigrum"
+  },
+  {
+    "class_index": 34,
+    "common_name": "Pomegranate",
+    "scientific_name": "Punica granatum"
+  },
+  {
+    "class_index": 35,
+    "common_name": "Raktachandini",
+    "scientific_name": "Pterocarpus santalinus"
+  },
+  {
+    "class_index": 36,
+    "common_name": "Rose",
+    "scientific_name": "Rosa damascena"
+  },
+  {
+    "class_index": 37,
+    "common_name": "Sapota",
+    "scientific_name": "Manilkara zapota"
+  },
+  {
+    "class_index": 38,
+    "common_name": "Tulsi",
+    "scientific_name": "Ocimum tenuiflorum"
+  },
+  {
+    "class_index": 39,
+    "common_name": "Wood Sorrel",
+    "scientific_name": "Oxalis corniculata"
+  },
+  {
+    "class_index": 40,
+    "common_name": "Turmeric",
+    "scientific_name": "Curcuma longa"
+  },
+  {
+    "class_index": 41,
+    "common_name": "Bhringraj",
+    "scientific_name": "Eclipta prostrata"
+  },
+  {
+    "class_index": 42,
+    "common_name": "Vasaka",
+    "scientific_name": "Justicia adhatoda"
+  },
+  {
+    "class_index": 43,
+    "common_name": "Bael",
+    "scientific_name": "Aegle marmelos"
+  },
+  {
+    "class_index": 44,
+    "common_name": "Parijat",
+    "scientific_name": "Nyctanthes arbor-tristis"
+  },
+  {
+    "class_index": 45,
+    "common_name": "Pirandai",
+    "scientific_name": "Cissus quadrangularis"
+  },
+  {
+    "class_index": 46,
+    "common_name": "Keezhanelli",
+    "scientific_name": "Phyllanthus amarus"
+  },
+  {
+    "class_index": 47,
+    "common_name": "Avaram",
+    "scientific_name": "Senna auriculata"
+  },
+  {
+    "class_index": 48,
+    "common_name": "Thuthi",
+    "scientific_name": "Abutilon indicum"
+  },
+  {
+    "class_index": 49,
+    "common_name": "Sirupeelai",
+    "scientific_name": "Aerva lanata"
+  },
+  {
+    "class_index": 50,
+    "common_name": "Agathi",
+    "scientific_name": "Sesbania grandiflora"
+  },
+  {
+    "class_index": 51,
+    "common_name": "Ber",
+    "scientific_name": "Ziziphus mauritiana"
+  },
+  {
+    "class_index": 52,
+    "common_name": "Custard Apple",
+    "scientific_name": "Annona squamosa"
+  },
+  {
+    "class_index": 53,
+    "common_name": "Jackfruit",
+    "scientific_name": "Artocarpus heterophyllus"
+  },
+  {
+    "class_index": 54,
+    "common_name": "Kachnar",
+    "scientific_name": "Bauhinia variegata"
+  },
+  {
+    "class_index": 55,
+    "common_name": "Satyanashi",
+    "scientific_name": "Argemone mexicana"
+  },
+  {
+    "class_index": 56,
+    "common_name": "Barleria",
+    "scientific_name": "Barleria cristata"
+  },
+  {
+    "class_index": 57,
+    "common_name": "Canna",
+    "scientific_name": "Canna indica"
+  },
+  {
+    "class_index": 58,
+    "common_name": "Ixora",
+    "scientific_name": "Ixora coccinea"
+  },
+  {
+    "class_index": 59,
+    "common_name": "Lantana",
+    "scientific_name": "Lantana camara"
+  }
+]
