@@ -1,8 +1,8 @@
 """Pydantic schemas for Admin Governance, Monitoring, and Safe Runtime Status."""
 
 from datetime import datetime
-from typing import Dict, List, Optional
-from pydantic import BaseModel, ConfigDict, EmailStr
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class AdminStatsResponse(BaseModel):
@@ -76,3 +76,36 @@ class AdminSystemStatusResponse(BaseModel):
     assistant_service: Dict[str, object]
     dataset_inventory: Dict[str, object]
     safe_settings: Dict[str, object]
+
+
+class KnowledgeEnrichRequest(BaseModel):
+    source_type: str = Field(..., pattern="^(herb|pathology_topic|approved_submission|approved_document)$")
+    source_ref: str = Field(..., min_length=1, max_length=120)
+    raw_text: Optional[str] = Field(default=None, max_length=6000)
+    title: Optional[str] = Field(default=None, max_length=200)
+    publisher: Optional[str] = Field(default=None, max_length=200)
+    match_terms: Optional[List[str]] = None
+    preferred_provider: str = Field(default="auto", pattern="^(auto|gemini|ollama|deterministic)$")
+
+
+class KnowledgeReviewRequest(BaseModel):
+    decision: str = Field(..., pattern="^(approved|rejected)$")
+    review_notes: Optional[str] = Field(default=None, max_length=500)
+    edited_passage: Optional[str] = Field(default=None, max_length=2000)
+
+
+class BackgroundTrainingStartRequest(BaseModel):
+    target: str = Field(..., pattern="^(disease|herb)$")
+    epochs: int = Field(default=3, ge=1, le=25)
+    batch_size: int = Field(default=32, ge=4, le=64)
+    learning_rate: float = Field(default=0.0004, gt=0.0, le=0.05)
+    dataset_tier: str = Field(default="commercial", pattern="^(commercial|research_all|cc0_disease)$")
+
+
+class BackgroundTrainingPromoteRequest(BaseModel):
+    force: bool = False
+
+
+class BackgroundTrainingRollbackRequest(BaseModel):
+    backup_name: Optional[str] = None
+

@@ -339,22 +339,32 @@ export default function AssistantPage() {
           <div className="flex items-center gap-1.5 bg-[#EDF5EF]/85 dark:bg-botanical-900/70 border border-[#A8CDB4]/60 dark:border-botanical-700 rounded-xl px-3 py-1.5 text-xs text-[#193529] dark:text-sage-200">
             <Cpu className="w-3.5 h-3.5 text-[#27834A]" />
             <span className="font-medium hidden sm:inline">Engine:</span>
-            <select
-              value={selectedProvider}
-              onChange={(e) => setSelectedProvider(e.target.value)}
-              aria-label="Select AI provider"
-              className="bg-transparent font-bold text-[#174C35] dark:text-white focus:outline-none cursor-pointer"
-            >
-              <option value="auto">Auto (Smart Fallback)</option>
-              <option value="gemini" disabled={!aiStatus?.gemini_available}>
-                Google Gemini {aiStatus?.gemini_available ? '✓' : '(Not configured)'}
-              </option>
-              <option value="ollama" disabled={!aiStatus?.ollama_available}>
-                Local Ollama {aiStatus?.ollama_available ? '✓' : '(Offline)'}
-              </option>
-              <option value="fallback">Verified Database Engine</option>
-            </select>
-          </div>
+              <select
+                value={selectedProvider}
+                onChange={(e) => setSelectedProvider(e.target.value)}
+                aria-label="Select AI provider"
+                className="bg-transparent font-bold text-[#174C35] dark:text-white focus:outline-none cursor-pointer"
+              >
+                <option value="auto">
+                  Auto ({aiStatus?.active_provider === 'gemini' ? 'Gemini Free-Tier' : aiStatus?.active_provider === 'ollama' ? 'Ollama Local' : 'Local RAG'})
+                </option>
+                <option value="gemini" disabled={!aiStatus?.gemini_available}>
+                  Google Gemini {aiStatus?.gemini_available ? '✓ Free Quota' : '(Quota/Key Off)'}
+                </option>
+                <option value="ollama" disabled={!aiStatus?.ollama_available}>
+                  Local Ollama {aiStatus?.ollama_available ? '✓' : '(Offline)'}
+                </option>
+                <option value="fallback">Local RAG &amp; Verified DB</option>
+              </select>
+            </div>
+            {aiStatus?.gemini_quota?.key_configured && (
+              <span
+                className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white/80 dark:bg-botanical-900/70 border border-[#A8CDB4]/50 text-[#174C35] dark:text-[#A8CDB4]"
+                title="Free-tier Gemini daily quota consumption"
+              >
+                Quota: {aiStatus.gemini_quota.requests_today}/{aiStatus.gemini_quota.daily_limit} RPD
+              </span>
+            )}
 
           <Button
             variant="outline"
@@ -507,12 +517,47 @@ export default function AssistantPage() {
 
                     <div>{m.sender === 'user' ? m.content : formatMessageText(m.content)}</div>
 
+                    {m.sender !== 'user' && Array.isArray(m.citations) && m.citations.length > 0 && (
+                      <div className="mt-2.5 pt-2 border-t border-[#174C35]/10 dark:border-botanical-700 space-y-1.5">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#27834A] dark:text-[#A8CDB4]">
+                          Verified FloraCure Sources ({m.citations.length})
+                        </p>
+                        <div className="grid grid-cols-1 gap-1.5">
+                          {m.citations.map((cit, cIdx) => (
+                            <div
+                              key={cIdx}
+                              className="p-2 rounded-xl bg-white/75 dark:bg-botanical-900/60 border border-[#A8CDB4]/50 text-[11px]"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-bold text-[#174C35] dark:text-white truncate">
+                                  {cit.title}
+                                </span>
+                                <span className="font-mono text-[10px] text-[#27834A] shrink-0">
+                                  [{cit.citation_id}]
+                                </span>
+                              </div>
+                              <p className="text-[10px] text-[#718477] dark:text-sage-300 mt-0.5 line-clamp-2">
+                                {cit.excerpt}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div
-                      className={`text-[10px] mt-2 text-right ${
-                        m.sender === 'user' ? 'text-[#EDF5EF]/75' : 'text-[#718477] dark:text-sage-400'
+                      className={`text-[10px] mt-2 flex items-center justify-between gap-2 ${
+                        m.sender === 'user' ? 'text-[#EDF5EF]/75 justify-end' : 'text-[#718477] dark:text-sage-400'
                       }`}
                     >
-                      {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {m.sender !== 'user' && m.provider_used && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EDF5EF] dark:bg-botanical-900 text-[#174C35] dark:text-[#A8CDB4] font-semibold border border-[#A8CDB4]/40">
+                          Engine: {m.provider_used === 'gemini' ? 'Gemini (Free-Tier)' : m.provider_used === 'ollama' ? 'Ollama Local' : m.provider_used === 'rag' || m.provider_used === 'rag_insufficient_evidence' ? 'Local RAG' : m.provider_used}
+                        </span>
+                      )}
+                      <span>
+                        {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
                     </div>
                   </div>
 

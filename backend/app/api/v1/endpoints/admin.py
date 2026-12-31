@@ -11,12 +11,21 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
+from backend.app.agent.providers.quota import get_quota_tracker
 from backend.app.agent.providers.router import AIProviderRouter
+from backend.app.agent.rag import get_corpus_stats
+from backend.app.agent.rag.enrichment import (
+    generate_enrichment_candidate,
+    list_enrichment_candidates,
+    review_enrichment_candidate,
+)
 from backend.app.api.deps import get_current_admin
 from backend.app.core.config import settings
 from backend.app.core.logging import logger
 from backend.app.database.session import check_database_connectivity, get_db
+from backend.app.ml.background_trainer import get_training_manager
 from backend.app.ml.inference import DEFAULT_CHECKPOINT_PATH, _classifier_instance
+from backend.app.ml import disease_inference as _disease_inf_mod
 from backend.app.models.chat import ChatSession
 from backend.app.models.garden import GardenPlant
 from backend.app.models.herb import Herb
@@ -32,6 +41,11 @@ from backend.app.schemas.admin import (
     AdminUserListItem,
     AdminUserListResponse,
     AdminUserStatusUpdateRequest,
+    BackgroundTrainingPromoteRequest,
+    BackgroundTrainingRollbackRequest,
+    BackgroundTrainingStartRequest,
+    KnowledgeEnrichRequest,
+    KnowledgeReviewRequest,
 )
 from backend.app.schemas.submission import HerbSubmissionResponse
 
@@ -233,22 +247,32 @@ def get_admin_system_status(
     model_supported = db.query(func.count(Herb.id)).filter(Herb.is_model_supported == True).scalar() or 0
     reference_only = db.query(func.count(Herb.id)).filter(Herb.is_model_supported == False).scalar() or 0
 
+    disease_ckpt_path = (_PROJECT_ROOT / settings.MODEL_DISEASE_CHECKPOINT_PATH).resolve()
     identification_service = {
         "architecture": "MobileNetV3-Small",
         "checkpoint_present": DEFAULT_CHECKPOINT_PATH.is_file(),
         "model_loaded_in_memory": _classifier_instance is not None and _classifier_instance._loaded,
         "supported_classes": model_supported,
         "reference_species": reference_only,
+        "disease_checkpoint_present": disease_ckpt_path.is_file(),
+        "disease_model_loaded_in_memory": _disease_inf_mod._classifier_instance is not None,
     }
 
     provider_router = AIProviderRouter(db=db)
+    quota_snapshot = get_quota_tracker().get_snapshot(api_key=settings.GEMINI_API_KEY)
+    rag_stats = get_corpus_stats()
+    pending_enrichments = len(list_enrichment_candidates(status_filter="pending"))
     assistant_service = {
         "configured_provider": settings.AI_PROVIDER,
         "active_provider": provider_router.get_active_provider_name(),
         "gemini_configured": provider_router.gemini.is_available(),
+        "gemini_model": settings.GEMINI_MODEL,
+        "gemini_quota": quota_snapshot,
         "ollama_available": provider_router.ollama.is_available(),
         "ollama_model": settings.OLLAMA_MODEL,
         "fallback_available": True,
+        "rag_stats": rag_stats,
+        "pending_enrichment_candidates": pending_enrichments,
     }
 
     partition_report_path = _PROJECT_ROOT / "datasets/metadata/license_partition_report.json"
@@ -343,3 +367,133 @@ def get_admin_activity(
     events.sort(key=lambda item: item.timestamp, reverse=True)
     trimmed = events[:limit]
     return AdminActivityListResponse(items=trimmed, total=len(trimmed))
+
+
+# ==============================================================================
+# Knowledge Enrichment & Admin Verification Endpoints
+# ==============================================================================
+
+
+@router.get("/knowledge/candidates", summary="List Gemini-assisted RAG knowledge candidates")
+def get_knowledge_candidates(
+    status_filter: Optional[str] = Query(None, pattern="^(pending|approved|rejected)$"),
+    admin: User = Depends(get_current_admin),
+):
+    items = list_enrichment_candidates(status_filter=status_filter)
+    return {
+        "items": items,
+        "total": len(items),
+        "rag_stats": get_corpus_stats(),
+    }
+
+
+@router.post("/knowledge/enrich", status_code=status.HTTP_201_CREATED, summary="Draft grounded RAG enrichment from FloraCure source")
+def create_knowledge_enrichment(
+    payload: KnowledgeEnrichRequest,
+    admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        candidate = generate_enrichment_candidate(
+            db=db,
+            created_by=admin.email,
+            source_type=payload.source_type,
+            source_ref=payload.source_ref,
+            raw_text=payload.raw_text,
+            title=payload.title,
+            publisher=payload.publisher,
+            match_terms=payload.match_terms,
+            preferred_provider=payload.preferred_provider,
+        )
+        return candidate
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@router.post("/knowledge/candidates/{candidate_id}/review", summary="Approve or reject a queued RAG knowledge addition")
+def review_knowledge_enrichment(
+    candidate_id: str,
+    payload: KnowledgeReviewRequest,
+    admin: User = Depends(get_current_admin),
+):
+    try:
+        updated = review_enrichment_candidate(
+            candidate_id=candidate_id,
+            decision=payload.decision,
+            reviewer_email=admin.email,
+            review_notes=payload.review_notes,
+            edited_passage=payload.edited_passage,
+        )
+        logger.info("Admin %s reviewed knowledge candidate %s -> %s", admin.email, candidate_id, payload.decision)
+        return {"candidate": updated, "rag_stats": get_corpus_stats()}
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+# ==============================================================================
+# Safe Non-Blocking Background Model Training & Rollback Endpoints
+# ==============================================================================
+
+
+@router.get("/training/status", summary="Get background training jobs, active checkpoints, and rollback backups")
+def get_background_training_status(admin: User = Depends(get_current_admin)):
+    return get_training_manager().get_status()
+
+
+@router.post("/training/start", status_code=status.HTTP_202_ACCEPTED, summary="Start non-blocking model training in staging")
+def start_background_training(
+    payload: BackgroundTrainingStartRequest,
+    admin: User = Depends(get_current_admin),
+):
+    manager = get_training_manager()
+    try:
+        job = manager.start_training(
+            target=payload.target,
+            epochs=payload.epochs,
+            batch_size=payload.batch_size,
+            learning_rate=payload.learning_rate,
+            dataset_tier=payload.dataset_tier,
+            initiated_by=admin.email,
+        )
+        logger.info("Admin %s queued background training job %s (%s)", admin.email, job["job_id"], payload.target)
+        return job
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+
+
+@router.post("/training/{job_id}/promote", summary="Atomically promote validated candidate checkpoint with backup")
+def promote_trained_model(
+    job_id: str,
+    payload: Optional[BackgroundTrainingPromoteRequest] = None,
+    admin: User = Depends(get_current_admin),
+):
+    manager = get_training_manager()
+    try:
+        job = manager.promote_candidate(job_id, force=bool(payload and payload.force))
+        logger.info("Admin %s promoted training job %s (%s)", admin.email, job_id, job.get("target"))
+        return job
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+
+@router.post("/training/rollback/{target}", summary="Atomically rollback active herb or disease checkpoint to previous backup")
+def rollback_model_checkpoint(
+    target: str,
+    payload: Optional[BackgroundTrainingRollbackRequest] = None,
+    admin: User = Depends(get_current_admin),
+):
+    manager = get_training_manager()
+    try:
+        result = manager.rollback_checkpoint(target, backup_name=payload.backup_name if payload else None)
+        logger.info("Admin %s rolled back %s model to %s", admin.email, target, result.get("restored_backup"))
+        return result
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))

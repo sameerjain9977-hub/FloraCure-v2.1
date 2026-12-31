@@ -7,7 +7,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, selectinload
 
 from backend.app.agent.assistant import BotanicalAssistant
+from backend.app.agent.providers.quota import get_quota_tracker
 from backend.app.agent.providers.router import AIProviderRouter
+from backend.app.agent.rag import get_corpus_stats
 from backend.app.api.deps import get_current_active_user
 from backend.app.core.config import settings
 from backend.app.database.session import get_db
@@ -29,17 +31,20 @@ router = APIRouter()
 @router.get(
     "/status",
     response_model=ChatStatusResponse,
-    summary="Get status of AI language model providers",
+    summary="Get status of AI language model providers, free-tier quota, and RAG corpus",
 )
 def get_ai_status(db: Session = Depends(get_db)):
     provider_router = AIProviderRouter(db=db)
     active_name = provider_router.get_active_provider_name()
+    quota_snap = get_quota_tracker().get_snapshot(api_key=settings.GEMINI_API_KEY)
     return ChatStatusResponse(
         active_provider=active_name,
         configured_provider=settings.AI_PROVIDER,
         gemini_available=provider_router.gemini.is_available(),
         ollama_available=provider_router.ollama.is_available(),
         fallback_available=True,
+        gemini_quota=quota_snap,
+        rag_stats=get_corpus_stats(),
     )
 
 
@@ -217,12 +222,21 @@ def send_message(
         preferred_provider=payload.preferred_provider,
     )
 
-    # Save assistant message
+    # Save assistant message (preserving tool calls + provider + citations metadata cleanly)
+    stored_payload = None
+    if tool_invocations or provider_used or assistant.last_citations:
+        stored_payload = {
+            "tools": tool_invocations or [],
+            "__meta": {
+                "provider_used": provider_used,
+                "citations": assistant.last_citations or [],
+            },
+        }
     asst_msg = ChatMessage(
         session_id=session.id,
         sender="assistant",
         content=reply_text,
-        tool_invocations=tool_invocations if tool_invocations else None,
+        tool_invocations=stored_payload,
     )
     db.add(asst_msg)
 

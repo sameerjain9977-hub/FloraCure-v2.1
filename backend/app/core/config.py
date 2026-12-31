@@ -49,9 +49,13 @@ class Settings(BaseSettings):
     DISEASE_CONFIDENCE_THRESHOLD: float = 0.50
 
     # AI Provider Architecture
-    AI_PROVIDER: str = "auto"  # 'auto', 'gemini', 'ollama', 'fallback'
+    AI_PROVIDER: str = "auto"  # 'auto', 'gemini', 'ollama', 'rag', 'fallback'
     GEMINI_API_KEY: Union[str, None] = None
-    GEMINI_MODEL: str = "gemini-1.5-flash"
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_FREE_TIER_ONLY: bool = True
+    GEMINI_MAX_RPM: int = 10
+    GEMINI_MAX_RPD: int = 200
+    GEMINI_COOLDOWN_SECONDS_ON_429: int = 120
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "qwen3.5:2b"
     AI_REQUEST_TIMEOUT_SECONDS: int = 15

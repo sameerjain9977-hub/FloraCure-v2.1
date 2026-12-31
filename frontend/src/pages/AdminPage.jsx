@@ -35,6 +35,13 @@ import {
   updateHerbMetadata,
   getAdminSystemStatus,
   getAdminActivity,
+  getKnowledgeCandidates,
+  createKnowledgeEnrichment,
+  reviewKnowledgeCandidate,
+  getBackgroundTrainingStatus,
+  startBackgroundTraining,
+  promoteTrainedCandidate,
+  rollbackModelCheckpoint,
 } from '../services/admin';
 import { reviewSubmission } from '../services/submissions';
 import { getHerbs } from '../services/herbs';
@@ -85,6 +92,20 @@ export default function AdminPage() {
 
   const [systemStatus, setSystemStatus] = useState(null);
   const [systemLoading, setSystemLoading] = useState(false);
+
+  // Knowledge Enrichment & Background Training State
+  const [candidates, setCandidates] = useState([]);
+  const [enrichForm, setEnrichForm] = useState({
+    source_type: 'herb',
+    source_ref: 'Tulsi',
+    title: '',
+    raw_text: '',
+  });
+  const [enriching, setEnriching] = useState(false);
+  const [trainingStatus, setTrainingStatus] = useState(null);
+  const [startingTraining, setStartingTraining] = useState(false);
+  const [trainTarget, setTrainTarget] = useState('disease');
+  const [trainEpochs, setTrainEpochs] = useState(3);
 
   const [banner, setBanner] = useState('');
   const [errorBanner, setErrorBanner] = useState('');
@@ -172,14 +193,89 @@ export default function AdminPage() {
   const loadSystemStatus = useCallback(async () => {
     setSystemLoading(true);
     try {
-      const data = await getAdminSystemStatus();
-      setSystemStatus(data);
+      const [statusData, candData, trnData] = await Promise.all([
+        getAdminSystemStatus(),
+        getKnowledgeCandidates().catch(() => ({ items: [] })),
+        getBackgroundTrainingStatus().catch(() => null),
+      ]);
+      setSystemStatus(statusData);
+      setCandidates(candData?.items || []);
+      setTrainingStatus(trnData);
     } catch (err) {
       triggerError(err.response?.data?.detail || 'Failed to load system and AI diagnostics.');
     } finally {
       setSystemLoading(false);
     }
   }, []);
+
+  const handleEnrichSubmit = async (e) => {
+    e.preventDefault();
+    setEnriching(true);
+    try {
+      const created = await createKnowledgeEnrichment({
+        source_type: enrichForm.source_type,
+        source_ref: enrichForm.source_ref || 'custom',
+        title: enrichForm.title || undefined,
+        raw_text: enrichForm.raw_text || undefined,
+      });
+      triggerBanner(`Draft ${created.id} queued for verification (${created.provider_used}).`);
+      setEnrichForm((f) => ({ ...f, title: '', raw_text: '' }));
+      loadSystemStatus();
+    } catch (err) {
+      triggerError(err.response?.data?.detail || 'Failed to generate knowledge enrichment draft.');
+    } finally {
+      setEnriching(false);
+    }
+  };
+
+  const handleReviewCandidate = async (candidateId, decision) => {
+    try {
+      await reviewKnowledgeCandidate(candidateId, decision);
+      triggerBanner(`Knowledge candidate ${candidateId} ${decision}.`);
+      loadSystemStatus();
+    } catch (err) {
+      triggerError(err.response?.data?.detail || 'Failed to review knowledge candidate.');
+    }
+  };
+
+  const handleStartTraining = async () => {
+    setStartingTraining(true);
+    try {
+      const job = await startBackgroundTraining({
+        target: trainTarget,
+        epochs: Number(trainEpochs) || 3,
+        batch_size: 32,
+        learning_rate: 0.0004,
+        dataset_tier: trainTarget === 'disease' ? 'cc0_disease' : 'commercial',
+      });
+      triggerBanner(`Background training ${job.job_id} started (${trainTarget}). Live inference remains unaffected.`);
+      loadSystemStatus();
+    } catch (err) {
+      triggerError(err.response?.data?.detail || 'Could not start background training.');
+    } finally {
+      setStartingTraining(false);
+    }
+  };
+
+  const handlePromoteJob = async (jobId) => {
+    try {
+      await promoteTrainedCandidate(jobId, false);
+      triggerBanner(`Candidate from ${jobId} promoted cleanly with previous checkpoint backed up.`);
+      loadSystemStatus();
+    } catch (err) {
+      triggerError(err.response?.data?.detail || 'Promotion failed validation or checkpoint checks.');
+    }
+  };
+
+  const handleRollback = async (target) => {
+    try {
+      const res = await rollbackModelCheckpoint(target);
+      triggerBanner(`Rolled back ${target} model to ${res.restored_backup}.`);
+      loadSystemStatus();
+    } catch (err) {
+      triggerError(err.response?.data?.detail || `Rollback unavailable for ${target}.`);
+    }
+  };
 
   useEffect(() => {
     if (isAdmin) {
@@ -932,13 +1028,41 @@ export default function AdminPage() {
                       </Badge>
                     </div>
                     <div className="flex justify-between text-[#718477] dark:text-sage-300">
-                      <span>Google Gemini Key</span>
-                      <span>{systemStatus.assistant_service.gemini_configured ? 'Configured' : 'Not Configured'}</span>
+                      <span>Google Gemini ({systemStatus.assistant_service.gemini_model || 'gemini'})</span>
+                      <span>
+                        {systemStatus.assistant_service.gemini_configured ? 'Free-Tier Ready' : 'Unavailable / Off'}
+                      </span>
                     </div>
+                    {systemStatus.assistant_service.gemini_quota && (
+                      <div className="flex justify-between text-[#718477] dark:text-sage-300">
+                        <span>Gemini Free Quota (RPD / RPM)</span>
+                        <span className="font-mono">
+                          {systemStatus.assistant_service.gemini_quota.requests_today}/
+                          {systemStatus.assistant_service.gemini_quota.daily_limit} ·{' '}
+                          {systemStatus.assistant_service.gemini_quota.rpm_used}/
+                          {systemStatus.assistant_service.gemini_quota.rpm_limit} rpm
+                        </span>
+                      </div>
+                    )}
                     <div className="flex justify-between text-[#718477] dark:text-sage-300">
                       <span>Local Ollama ({systemStatus.assistant_service.ollama_model})</span>
                       <span>{systemStatus.assistant_service.ollama_available ? 'Online' : 'Offline'}</span>
                     </div>
+                    <div className="flex justify-between text-[#718477] dark:text-sage-300">
+                      <span>Disease Vision Checkpoint</span>
+                      <Badge variant={systemStatus.identification_service.disease_checkpoint_present ? 'sage' : 'warning'} size="sm">
+                        {systemStatus.identification_service.disease_checkpoint_present ? 'Ready' : 'Missing'}
+                      </Badge>
+                    </div>
+                    {systemStatus.assistant_service.rag_stats && (
+                      <div className="flex justify-between text-[#718477] dark:text-sage-300">
+                        <span>RAG Indexed Passages</span>
+                        <span className="font-mono font-semibold">
+                          {systemStatus.assistant_service.rag_stats.total_passages} total (
+                          {systemStatus.assistant_service.rag_stats.approved} approved)
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -1002,6 +1126,189 @@ export default function AdminPage() {
                       </span>
                     </div>
                   ))}
+                </CardContent>
+              </Card>
+
+              {/* Background Model Training & Rollback */}
+              <Card className="md:col-span-2">
+                <CardHeader className="flex flex-row items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <RefreshCw className="w-4 h-4 text-[#27834A]" />
+                      <span>Safe Background Training &amp; Rollback</span>
+                    </CardTitle>
+                    <CardDescription>
+                      Train candidate models in isolation without interrupting live inference. Rollback restores the prior checkpoint atomically.
+                    </CardDescription>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap text-xs">
+                    <select
+                      value={trainTarget}
+                      onChange={(e) => setTrainTarget(e.target.value)}
+                      className="px-2.5 py-1.5 rounded-xl border border-[#A8CDB4]/60 bg-white/80 dark:bg-botanical-900"
+                    >
+                      <option value="disease">Disease Classifier (8-Class CC0)</option>
+                      <option value="herb">Herb Classifier (Commercial Splits)</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={1}
+                      max={25}
+                      value={trainEpochs}
+                      onChange={(e) => setTrainEpochs(e.target.value)}
+                      className="w-16 px-2.5 py-1.5 rounded-xl border border-[#A8CDB4]/60 bg-white/80 dark:bg-botanical-900"
+                      title="Training epochs"
+                    />
+                    <Button
+                      size="sm"
+                      loading={startingTraining}
+                      disabled={Boolean(trainingStatus?.is_training)}
+                      onClick={handleStartTraining}
+                    >
+                      {trainingStatus?.is_training ? 'Training Running...' : 'Start Background Training'}
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4 text-xs">
+                  {trainingStatus && (
+                    <>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {(['herb', 'disease']).map((tgt) => {
+                          const info = trainingStatus.models?.[tgt] || {};
+                          return (
+                            <div key={tgt} className="p-3 rounded-xl glass-surface flex items-center justify-between gap-3">
+                              <div>
+                                <p className="font-bold uppercase text-[#174C35] dark:text-white">{tgt} Checkpoint</p>
+                                <p className="text-[11px] font-mono text-[#718477]">
+                                  SHA: {info.checkpoint_sha256_prefix || 'none'} · Backups: {info.backups_available || 0}
+                                </p>
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={!info.backups_available}
+                                onClick={() => handleRollback(tgt)}
+                              >
+                                Rollback
+                              </Button>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {trainingStatus.jobs && trainingStatus.jobs.length > 0 ? (
+                        <div className="space-y-2">
+                          {trainingStatus.jobs.slice(0, 5).map((job) => (
+                            <div key={job.job_id} className="p-3 rounded-xl bg-white/75 dark:bg-botanical-900/50 border border-[#A8CDB4]/40 flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <span className="font-mono font-bold text-[#174C35] dark:text-white">{job.job_id}</span>
+                                <span className="ml-2 uppercase text-[10px] font-semibold text-[#718477]">{job.target} · {job.epochs} ep</span>
+                                {job.candidate_metrics && (
+                                  <span className="ml-2 text-[11px] text-[#27834A] font-semibold">
+                                    Test Acc: {(job.candidate_metrics.accuracy * 100).toFixed(1)}% · F1: {(job.candidate_metrics.macro_f1 * 100).toFixed(1)}%
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Badge variant={job.status === 'validated' || job.status === 'promoted' ? 'sage' : job.status === 'failed' ? 'danger' : 'warning'} size="sm">
+                                  {job.status}
+                                </Badge>
+                                {job.status === 'validated' && !job.promoted && (
+                                  <Button size="sm" variant="primary" onClick={() => handlePromoteJob(job.job_id)}>
+                                    Promote
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-[#718477]">No background training runs queued yet.</p>
+                      )}
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* RAG Knowledge Enrichment & Admin Approval Queue */}
+              <Card className="md:col-span-2">
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-[#27834A]" />
+                    <span>RAG Knowledge Enrichment &amp; Verification Queue</span>
+                  </CardTitle>
+                  <CardDescription>
+                    Draft verified knowledge passages strictly from approved FloraCure sources and review before publishing into live RAG.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-xs">
+                  <form onSubmit={handleEnrichSubmit} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                    <select
+                      value={enrichForm.source_type}
+                      onChange={(e) => setEnrichForm({ ...enrichForm, source_type: e.target.value })}
+                      className="px-3 py-2 rounded-xl border border-[#A8CDB4]/60 bg-white/80 dark:bg-botanical-900"
+                    >
+                      <option value="herb">FloraCure Herb Record</option>
+                      <option value="pathology_topic">Plant Pathology Topic</option>
+                      <option value="approved_document">Approved Document Text</option>
+                    </select>
+                    <input
+                      type="text"
+                      placeholder={enrichForm.source_type === 'herb' ? 'e.g. Tulsi' : enrichForm.source_type === 'pathology_topic' ? 'e.g. powdery-mildew' : 'Source ref ID'}
+                      value={enrichForm.source_ref}
+                      onChange={(e) => setEnrichForm({ ...enrichForm, source_ref: e.target.value })}
+                      className="px-3 py-2 rounded-xl border border-[#A8CDB4]/60 bg-white/80 dark:bg-botanical-900"
+                      required
+                    />
+                    <input
+                      type="text"
+                      placeholder="Optional Title"
+                      value={enrichForm.title}
+                      onChange={(e) => setEnrichForm({ ...enrichForm, title: e.target.value })}
+                      className="px-3 py-2 rounded-xl border border-[#A8CDB4]/60 bg-white/80 dark:bg-botanical-900"
+                    />
+                    <Button type="submit" size="sm" loading={enriching}>
+                      Draft Grounded Entry
+                    </Button>
+                    <textarea
+                      rows={2}
+                      placeholder="Optional curator note or required approved document text..."
+                      value={enrichForm.raw_text}
+                      onChange={(e) => setEnrichForm({ ...enrichForm, raw_text: e.target.value })}
+                      className="sm:col-span-4 px-3 py-2 rounded-xl border border-[#A8CDB4]/60 bg-white/80 dark:bg-botanical-900"
+                    />
+                  </form>
+
+                  <div className="space-y-2">
+                    {candidates.length === 0 ? (
+                      <p className="text-[#718477]">No enrichment drafts queued yet.</p>
+                    ) : (
+                      candidates.slice(0, 6).map((c) => (
+                        <div key={c.id} className="p-3 rounded-xl bg-white/75 dark:bg-botanical-900/50 border border-[#A8CDB4]/40 space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <span className="font-bold text-[#174C35] dark:text-white">{c.title}</span>
+                              <span className="ml-2 font-mono text-[10px] text-[#718477]">{c.id} · {c.provider_used} · overlap {(c.source_overlap_ratio * 100).toFixed(0)}%</span>
+                            </div>
+                            <Badge variant={c.status === 'approved' ? 'sage' : c.status === 'rejected' ? 'danger' : 'warning'} size="sm">
+                              {c.status}
+                            </Badge>
+                          </div>
+                          <p className="text-[#193529]/90 dark:text-sage-200 leading-relaxed">{c.proposed_passage}</p>
+                          {c.status === 'pending' && (
+                            <div className="flex gap-2">
+                              <Button size="sm" variant="primary" onClick={() => handleReviewCandidate(c.id, 'approved')}>
+                                Approve &amp; Publish to RAG
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={() => handleReviewCandidate(c.id, 'rejected')}>
+                                Reject
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             </div>

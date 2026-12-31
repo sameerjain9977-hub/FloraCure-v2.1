@@ -196,3 +196,10 @@ def get_plant_classifier() -> PlantClassifier:
                 instance.load()
                 _classifier_instance = instance
     return _classifier_instance
+
+
+def reset_plant_classifier() -> None:
+    """Clear cached PlantClassifier singleton so a promoted or rolled-back checkpoint reloads."""
+    global _classifier_instance
+    with _instance_lock:
+        _classifier_instance = None

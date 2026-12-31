@@ -89,7 +89,14 @@ class OllamaProvider(BaseAIProvider):
             formatted_messages.append({"role": "system", "content": system_prompt})
 
         for m in messages:
-            formatted_messages.append({"role": m["role"], "content": m["content"]})
+            role = m.get("role", "user")
+            if role == "tool":
+                formatted_messages.append({
+                    "role": "tool",
+                    "content": m.get("content", ""),
+                })
+            else:
+                formatted_messages.append({"role": role, "content": m.get("content", "")})
 
         payload: Dict[str, Any] = {
             "model": self.model,

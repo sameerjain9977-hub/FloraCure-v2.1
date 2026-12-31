@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
+from backend.app.api.v1.endpoints.guidance import PLANT_PATHOLOGY_TOPICS
 from backend.app.models.herb import Herb
 from backend.app.models.identification import IdentificationHistory
 
@@ -36,6 +37,10 @@ class GetIdentificationHistoryArgs(BaseModel):
 
 class GetIdentificationDetailsArgs(BaseModel):
     scan_id: str = Field(..., min_length=1, max_length=64, description="UUID of the scan record")
+
+
+class SearchPlantPathologyArgs(BaseModel):
+    query: str = Field(..., min_length=1, max_length=120, description="Plant symptom, disease, pest, or soil disorder")
 
 
 # ==============================================================================
@@ -198,6 +203,52 @@ def tool_get_identification_details(db: Session, args: Dict[str, Any], user_id: 
     }
 
 
+def tool_search_plant_pathology(db: Session, args: Dict[str, Any], user_id: str) -> Dict[str, Any]:
+    """Search verified FloraCure horticultural pathology guidance topics."""
+    try:
+        validated = SearchPlantPathologyArgs(**args)
+    except ValidationError as err:
+        return {"error": f"Invalid arguments for search_plant_pathology: {err}"}
+
+    terms = [t for t in validated.query.lower().split() if len(t) >= 3]
+    scored = []
+    for topic in PLANT_PATHOLOGY_TOPICS:
+        blob = " ".join(
+            [
+                topic["title"],
+                topic["category"],
+                topic["description"],
+                " ".join(topic["plant_symptoms"]),
+                " ".join(topic["possible_causes"]),
+                " ".join(topic["disease_management_guidance"]),
+                " ".join(topic["prevention_and_recovery"]),
+                " ".join(topic["susceptible_herbs"]),
+            ]
+        ).lower()
+        hits = sum(1 for term in terms if term in blob)
+        if hits > 0:
+            scored.append((hits, topic))
+
+    scored.sort(key=lambda item: -item[0])
+    matches = [item[1] for item in scored[:3]]
+    return {
+        "count": len(matches),
+        "results": [
+            {
+                "id": t["id"],
+                "source_citation": f"FLORACURE-PATHOLOGY:{t['id']}",
+                "title": t["title"],
+                "category": t["category"],
+                "plant_symptoms": t["plant_symptoms"][:3],
+                "possible_causes": t["possible_causes"][:3],
+                "management_guidance": t["disease_management_guidance"][:3],
+                "prevention": t["prevention_and_recovery"][:2],
+            }
+            for t in matches
+        ],
+    }
+
+
 # ==============================================================================
 # Tool Registry Declarations & Dispatcher
 # ==============================================================================
@@ -261,6 +312,18 @@ BOTANICAL_TOOLS_REGISTRY: Dict[str, Dict[str, Any]] = {
                 "scan_id": {"type": "string", "description": "UUID of the scan record"},
             },
             "required": ["scan_id"],
+        },
+    },
+    "search_plant_pathology": {
+        "function": tool_search_plant_pathology,
+        "schema": SearchPlantPathologyArgs,
+        "description": "Search FloraCure's verified plant disease, pest, nutrient deficiency, and horticultural treatment guidance.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Plant disease or symptom query (e.g. powdery mildew, root rot, leaf spot)"},
+            },
+            "required": ["query"],
         },
     },
 }

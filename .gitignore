@@ -121,6 +121,9 @@ runs/
 wandb/
 lightning_logs/
 backend/app/ml/experiments/
+backend/app/ml/checkpoints/staging/
+backend/app/ml/checkpoints/backups/
+backend/app/ml/checkpoints/training_registry.json
 *.pt
 *.pth
 *.ckpt
