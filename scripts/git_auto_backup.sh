@@ -91,10 +91,20 @@ PUSH_OK=0
 
 for ATTEMPT in $(seq 1 "$MAX_RETRIES"); do
   echo "==> Push attempt $ATTEMPT/$MAX_RETRIES -> origin/$BRANCH ..."
-  if git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -u origin "$BRANCH"; then
+  PUSH_LOG="$(mktemp)"
+  if git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push -u origin "$BRANCH" >"$PUSH_LOG" 2>&1; then
+    cat "$PUSH_LOG"
+    rm -f "$PUSH_LOG"
     PUSH_OK=1
     break
   fi
+  cat "$PUSH_LOG" >&2
+  if grep -qE '(without `workflow` scope|Permission denied|Authentication failed|Invalid username or token|HTTP 403|HTTP 401)' "$PUSH_LOG"; then
+    rm -f "$PUSH_LOG"
+    echo "BLOCKED: Non-retryable GitHub authentication/permission error. Fix token/permissions (e.g., grant 'workflow' scope if pushing .github/workflows/*) and re-run." >&2
+    exit 7
+  fi
+  rm -f "$PUSH_LOG"
   if [[ "$ATTEMPT" -lt "$MAX_RETRIES" ]]; then
     echo "WARN: Push failed (network/timeout). Retrying in ${DELAY}s..." >&2
     sleep "$DELAY"
