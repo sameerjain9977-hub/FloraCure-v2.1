@@ -3,23 +3,31 @@ Integrates MobileNetV3-Small neural network inference, letterbox image preproces
 and user-isolated scan history management.
 """
 
+import logging
 import math
 from typing import List, Optional
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from backend.app.api.deps import get_current_active_user
+from backend.app.core.config import settings
 from backend.app.database.session import get_db
 from backend.app.models.herb import Herb
 from backend.app.models.identification import IdentificationHistory
 from backend.app.models.user import User
+from backend.app.ml.disease_inference import DiseaseInferenceError, get_disease_classifier
 from backend.app.ml.inference import PlantInferenceError, get_plant_classifier
 from backend.app.schemas.identification import (
+    DiseasePredictionItem,
+    DiseasePredictionSummary,
+    HerbPredictionSummary,
     IdentificationHistoryItemResponse,
     IdentificationHistoryListResponse,
     IdentificationResponse,
     PredictionItem,
 )
+
+logger = logging.getLogger("floracure.identification")
 from backend.app.services.image_service import (
     ImageValidationError,
     save_image_and_thumbnail,
@@ -57,49 +65,130 @@ async def identify_plant(
             detail=f"Failed to process image: {str(e)}",
         )
 
-    # Run genuine neural network inference
+    herb_threshold = float(settings.HERB_CONFIDENCE_THRESHOLD)
+    disease_threshold = float(settings.DISEASE_CONFIDENCE_THRESHOLD)
+
+    # 1. Independent Herb Identification inference
+    enriched_predictions: List[PredictionItem] = []
+    top_herb: Optional[Herb] = None
+    herb_error_msg: Optional[str] = None
     try:
         classifier = get_plant_classifier()
         raw_predictions = classifier.predict_image(loaded_img, top_k=3)
-    except PlantInferenceError as e:
+        for idx, pred in enumerate(raw_predictions):
+            class_id = pred["class_id"]
+            herb_record = db.query(Herb).filter(Herb.dimpsar_class_id == class_id).first()
+            if idx == 0:
+                top_herb = herb_record
+            enriched_predictions.append(
+                PredictionItem(
+                    class_id=class_id,
+                    herb_name=pred["herb_name"],
+                    confidence=pred["confidence"],
+                    herb_id=herb_record.id if herb_record else None,
+                    scientific_name=herb_record.scientific_name if herb_record else None,
+                    family=herb_record.family if herb_record else None,
+                    description=herb_record.description if herb_record else None,
+                    is_model_supported=True,
+                )
+            )
+    except (PlantInferenceError, Exception) as exc:
+        logger.warning("Herb identification unavailable for scan: %s", exc)
+        herb_error_msg = str(exc)
+
+    # 2. Independent Plant Disease Classification inference
+    disease_predictions: List[DiseasePredictionItem] = []
+    disease_error_msg: Optional[str] = None
+    try:
+        disease_classifier = get_disease_classifier()
+        raw_disease_preds = disease_classifier.predict_image(loaded_img, top_k=3)
+        disease_predictions = [DiseasePredictionItem(**item) for item in raw_disease_preds]
+    except (DiseaseInferenceError, Exception) as exc:
+        logger.warning("Plant disease classifier unavailable for scan: %s", exc)
+        disease_error_msg = str(exc)
+
+    if not enriched_predictions and not disease_predictions:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(e),
+            detail=(
+                f"Both AI models failed. Herb model: {herb_error_msg or 'unavailable'}. "
+                f"Disease model: {disease_error_msg or 'unavailable'}."
+            ),
         )
 
-    # Enrich predictions with database herb metadata
-    enriched_predictions: List[PredictionItem] = []
-    top_herb: Optional[Herb] = None
-
-    for idx, pred in enumerate(raw_predictions):
-        class_id = pred["class_id"]
-        herb_record = db.query(Herb).filter(Herb.dimpsar_class_id == class_id).first()
-
-        if idx == 0:
-            top_herb = herb_record
-
-        enriched_predictions.append(
-            PredictionItem(
-                class_id=class_id,
-                herb_name=pred["herb_name"],
-                confidence=pred["confidence"],
-                herb_id=herb_record.id if herb_record else None,
-                scientific_name=herb_record.scientific_name if herb_record else None,
-                family=herb_record.family if herb_record else None,
-                description=herb_record.description if herb_record else None,
-                is_model_supported=True,
-            )
+    if enriched_predictions:
+        top_pred = enriched_predictions[0]
+        herb_confident = top_pred.confidence >= herb_threshold
+        herb_summary = HerbPredictionSummary(
+            available=True,
+            status="confident" if herb_confident else "uncertain",
+            confidence_threshold=herb_threshold,
+            predicted_label=top_pred.herb_name,
+            scientific_name=top_pred.scientific_name,
+            confidence=top_pred.confidence,
+            matched_herb_id=top_herb.id if top_herb else None,
+            top_predictions=enriched_predictions,
+            message=(
+                None
+                if herb_confident
+                else (
+                    f"Low species confidence ({round(top_pred.confidence * 100)}%, "
+                    f"threshold {round(herb_threshold * 100)}%). "
+                    "Try uploading a clearer close-up photo of the leaves."
+                )
+            ),
+        )
+    else:
+        top_pred = None
+        herb_summary = HerbPredictionSummary(
+            available=False,
+            status="unavailable",
+            confidence_threshold=herb_threshold,
+            top_predictions=[],
+            message=herb_error_msg or "Herb identification model is currently unavailable.",
         )
 
-    top_pred = enriched_predictions[0]
+    if disease_predictions:
+        top_disease = disease_predictions[0]
+        disease_confident = top_disease.confidence >= disease_threshold
+        disease_summary = DiseasePredictionSummary(
+            available=True,
+            status="confident" if disease_confident else "uncertain",
+            confidence_threshold=disease_threshold,
+            disease_key=top_disease.disease_key,
+            display_name=top_disease.display_name,
+            confidence=top_disease.confidence,
+            is_healthy=top_disease.is_healthy,
+            severity_level=top_disease.severity_level,
+            guidance_topic_id=top_disease.guidance_topic_id,
+            summary=top_disease.summary,
+            top_predictions=disease_predictions,
+            message=(
+                None
+                if disease_confident
+                else (
+                    f"Inconclusive leaf pathology result ({round(top_disease.confidence * 100)}%, "
+                    f"threshold {round(disease_threshold * 100)}%). "
+                    "Upload a well-lit close-up of affected foliage if symptoms are present."
+                )
+            ),
+        )
+    else:
+        disease_summary = DiseasePredictionSummary(
+            available=False,
+            status="unavailable",
+            confidence_threshold=disease_threshold,
+            top_predictions=[],
+            message=disease_error_msg or "Plant disease classification model is currently unavailable.",
+        )
 
-    # Save to user's identification history
+    # Save to user's identification history (preserving schema compatibility)
     history_record = IdentificationHistory(
         user_id=current_user.id,
         herb_id=top_herb.id if top_herb else None,
-        predicted_label=top_pred.herb_name,
-        scientific_name=top_pred.scientific_name,
-        confidence=top_pred.confidence,
+        predicted_label=top_pred.herb_name if top_pred else "Unavailable",
+        scientific_name=top_pred.scientific_name if top_pred else None,
+        confidence=top_pred.confidence if top_pred else 0.0,
         top_predictions=[p.model_dump() for p in enriched_predictions],
         image_path=image_url,
         thumbnail_path=thumb_url,
@@ -117,6 +206,8 @@ async def identify_plant(
         confidence=history_record.confidence,
         matched_herb_id=history_record.herb_id,
         top_predictions=enriched_predictions,
+        herb_prediction=herb_summary,
+        disease_prediction=disease_summary,
         created_at=history_record.created_at,
     )
 

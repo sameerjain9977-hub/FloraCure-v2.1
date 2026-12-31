@@ -1,0 +1,57 @@
+{
+  "dataset": "PlantVillage (CC0 1.0) \u2014 8 Botanical Pathology Conditions",
+  "license": "CC0 1.0",
+  "num_classes": 8,
+  "total_images": 960,
+  "split_counts": {
+    "test": 142,
+    "train": 676,
+    "val": 142
+  },
+  "per_class_counts": {
+    "Healthy_Leaf": {
+      "train": 84,
+      "val": 18,
+      "test": 18
+    },
+    "Leaf_Spot": {
+      "train": 86,
+      "val": 17,
+      "test": 17
+    },
+    "Early_Blight": {
+      "train": 84,
+      "val": 18,
+      "test": 18
+    },
+    "Late_Blight": {
+      "train": 86,
+      "val": 17,
+      "test": 17
+    },
+    "Powdery_Mildew": {
+      "train": 84,
+      "val": 18,
+      "test": 18
+    },
+    "Rust_Disease": {
+      "train": 84,
+      "val": 18,
+      "test": 18
+    },
+    "Spider_Mite_Pest": {
+      "train": 84,
+      "val": 18,
+      "test": 18
+    },
+    "Viral_Yellowing_Curl": {
+      "train": 84,
+      "val": 18,
+      "test": 18
+    }
+  },
+  "excluded_during_dedup": {},
+  "leakage_checks_passed": true,
+  "split_manifest": "datasets/disease/metadata/disease_split_manifest.csv",
+  "class_mapping": "datasets/disease/metadata/disease_class_mapping.json"
+}

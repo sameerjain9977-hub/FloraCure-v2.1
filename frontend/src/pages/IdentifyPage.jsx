@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Upload,
   Camera,
@@ -10,6 +11,9 @@ import {
   AlertTriangle,
   ScanLine,
   RotateCcw,
+  Leaf,
+  ShieldAlert,
+  ArrowRight,
 } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
@@ -112,9 +116,9 @@ export default function IdentifyPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Plant Identification Studio"
-        description="Upload or capture a clear photograph of a medicinal leaf or specimen to identify its species with our 40-class MobileNetV3-Small neural model."
-        badge={<Badge variant="botanical">MobileNetV3 Vision</Badge>}
+        title="Plant Identification & Health Studio"
+        description="Upload or capture a clear leaf photograph to receive simultaneous species recognition and plant disease screening from one photo."
+        badge={<Badge variant="botanical">Dual Botanical AI</Badge>}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -244,132 +248,320 @@ export default function IdentifyPage() {
           </div>
         </Card>
 
-        {/* Right Column: Identification Results */}
+        {/* Right Column: Dual Identification & Disease Screening Results */}
         <div className="lg:col-span-7 space-y-4">
-          {result ? (
-            <Card variant="elevated" className="p-6 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#174C35]/10 dark:border-botanical-800/60">
-                <div className="flex items-center gap-3">
-                  <span className="p-2.5 bg-[#EDF5EF] dark:bg-botanical-900 text-[#27834A] dark:text-emerald-300 rounded-xl border border-[#A8CDB4]/50">
-                    <CheckCircle2 className="w-5 h-5" />
-                  </span>
-                  <div>
-                    <h3 className="font-serif font-bold text-lg text-[#174C35] dark:text-white">
-                      Identification Complete
-                    </h3>
-                    <p className="text-xs text-[#718477] dark:text-sage-300">
-                      Model: MobileNetV3-Small (DIMPSAR 40-Class)
-                    </p>
-                  </div>
-                </div>
-                <Badge variant="primary">Top Match</Badge>
-              </div>
+          {result ? (() => {
+            const herbPred = result.herb_prediction || {
+              available: true,
+              status: result.confidence >= 0.5 ? 'confident' : 'uncertain',
+              confidence_threshold: 0.5,
+              predicted_label: result.predicted_label,
+              scientific_name: result.scientific_name,
+              confidence: result.confidence,
+              matched_herb_id: result.matched_herb_id,
+              top_predictions: result.top_predictions || [],
+            };
+            const diseasePred = result.disease_prediction || null;
+            const herbTopList = herbPred.top_predictions || [];
+            const diseaseTopList = diseasePred?.top_predictions || [];
+            const herbUncertain = herbPred.available && herbPred.status === 'uncertain';
+            const diseaseUncertain = diseasePred?.available && diseasePred.status === 'uncertain';
 
-              {/* Primary Match Card with Reference Photo */}
-              <div className="glass-tint-emerald rounded-2xl p-5 space-y-4">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#A8CDB4]/70 flex-shrink-0 shadow-sm">
-                      <BotanicalImage
-                        commonName={result.predicted_label}
-                        scientificName={result.scientific_name}
-                        className="w-full h-full"
-                      />
+            return (
+              <Card variant="elevated" className="p-6 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#174C35]/10 dark:border-botanical-800/60">
+                  <div className="flex items-center gap-3">
+                    <span className="p-2.5 bg-[#EDF5EF] dark:bg-botanical-900 text-[#27834A] dark:text-emerald-300 rounded-xl border border-[#A8CDB4]/50">
+                      <CheckCircle2 className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <h3 className="font-serif font-bold text-lg text-[#174C35] dark:text-white">
+                        Dual Botanical Analysis Complete
+                      </h3>
+                      <p className="text-xs text-[#718477] dark:text-sage-300">
+                        Species identification and leaf health screening analyzed from your photograph
+                      </p>
                     </div>
-                    <div className="min-w-0">
-                      <span className="text-[11px] uppercase tracking-wider font-bold text-[#27834A] dark:text-[#A8CDB4]">
-                        Primary Candidate
-                      </span>
-                      <h2 className="text-2xl font-serif font-bold text-[#174C35] dark:text-white mt-0.5 truncate">
-                        {result.predicted_label}
-                      </h2>
-                      {result.scientific_name && (
-                        <p className="text-sm italic font-serif text-[#27834A] dark:text-emerald-300 truncate">
-                          {result.scientific_name}
-                        </p>
+                  </div>
+                  <Badge variant="primary">Herb + Leaf Health</Badge>
+                </div>
+
+                {/* 1. Independent Herb Identification Result */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-bold text-[#718477] dark:text-sage-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <Leaf className="w-3.5 h-3.5 text-[#27834A]" />
+                      <span>Plant Species Identification</span>
+                    </h4>
+                    {herbPred.available ? (
+                      <Badge variant={herbUncertain ? 'warning' : 'success'}>
+                        {herbUncertain ? 'Uncertain Match' : 'Confident Match'}
+                      </Badge>
+                    ) : (
+                      <Badge variant="warning">Unavailable</Badge>
+                    )}
+                  </div>
+
+                  {herbPred.available ? (
+                    <div className="space-y-4">
+                      {herbUncertain && herbPred.message && (
+                        <div className="p-3.5 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-100">
+                          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          <span>{herbPred.message}</span>
+                        </div>
+                      )}
+
+                      <div className={`${herbUncertain ? 'bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/70' : 'glass-tint-emerald'} rounded-2xl p-5 space-y-4`}>
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                          <div className="flex items-center gap-4 min-w-0">
+                            <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#A8CDB4]/70 flex-shrink-0 shadow-sm">
+                              <BotanicalImage
+                                commonName={herbPred.predicted_label}
+                                scientificName={herbPred.scientific_name}
+                                className="w-full h-full"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <span className="text-[11px] uppercase tracking-wider font-bold text-[#27834A] dark:text-[#A8CDB4]">
+                                {herbUncertain ? 'Low-Confidence Candidate' : 'Primary Candidate'}
+                              </span>
+                              <h2 className="text-2xl font-serif font-bold text-[#174C35] dark:text-white mt-0.5 truncate">
+                                {herbPred.predicted_label}
+                              </h2>
+                              {herbPred.scientific_name && (
+                                <p className="text-sm italic font-serif text-[#27834A] dark:text-emerald-300 truncate">
+                                  {herbPred.scientific_name}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="sm:text-right flex-shrink-0">
+                            <span className="text-3xl font-extrabold font-mono text-[#174C35] dark:text-white">
+                              {((herbPred.confidence || 0) * 100).toFixed(1)}%
+                            </span>
+                            <p className="text-[11px] text-[#27834A] dark:text-[#A8CDB4] font-semibold">
+                              Species Confidence
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="w-full bg-[#A8CDB4]/40 dark:bg-botanical-900 rounded-full h-2.5 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-700 ease-out ${
+                              herbUncertain
+                                ? 'bg-amber-500'
+                                : 'bg-gradient-to-r from-[#27834A] to-[#329B68]'
+                            }`}
+                            style={{ width: `${(herbPred.confidence || 0) * 100}%` }}
+                          />
+                        </div>
+
+                        {herbPred.matched_herb_id && (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            icon={BookOpen}
+                            loading={loadingHerb}
+                            onClick={() => handleViewHerbProfile(herbPred.matched_herb_id)}
+                          >
+                            View Full Botanical Profile
+                          </Button>
+                        )}
+                      </div>
+
+                      {herbTopList.length > 1 && (
+                        <div className="space-y-2">
+                          <p className="text-[11px] font-bold text-[#718477] dark:text-sage-400 uppercase tracking-wider">
+                            Alternative Species Candidates
+                          </p>
+                          {herbTopList.slice(1).map((pred, i) => (
+                            <div
+                              key={i}
+                              className="flex items-center justify-between p-3 rounded-xl glass-surface"
+                            >
+                              <div className="min-w-0">
+                                <span className="font-bold text-sm text-[#193529] dark:text-white">
+                                  {pred.herb_name}
+                                </span>
+                                {pred.scientific_name && (
+                                  <span className="text-xs italic text-[#718477] dark:text-sage-300 ml-2">
+                                    {pred.scientific_name}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-3 flex-shrink-0">
+                                <div className="w-20 bg-[#EDF5EF] dark:bg-botanical-900 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                                  <div
+                                    className="bg-[#329B68] h-full rounded-full"
+                                    style={{ width: `${pred.confidence * 100}%` }}
+                                  />
+                                </div>
+                                <span className="text-xs font-mono font-bold text-[#174C35] dark:text-[#A8CDB4] w-12 text-right">
+                                  {(pred.confidence * 100).toFixed(1)}%
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       )}
                     </div>
-                  </div>
-
-                  <div className="sm:text-right flex-shrink-0">
-                    <span className="text-3xl font-extrabold font-mono text-[#174C35] dark:text-white">
-                      {(result.confidence * 100).toFixed(1)}%
-                    </span>
-                    <p className="text-[11px] text-[#27834A] dark:text-[#A8CDB4] font-semibold">
-                      Confidence Score
-                    </p>
-                  </div>
+                  ) : (
+                    <div className="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-100">
+                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong className="block mb-0.5">Species Recognition Temporarily Unavailable</strong>
+                        <span>{herbPred.message || 'Leaf health screening remains available below.'}</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {/* Progress Meter */}
-                <div className="w-full bg-[#A8CDB4]/40 dark:bg-botanical-900 rounded-full h-2.5 overflow-hidden">
-                  <div
-                    className="bg-gradient-to-r from-[#27834A] to-[#329B68] h-full rounded-full transition-all duration-700 ease-out"
-                    style={{ width: `${result.confidence * 100}%` }}
-                  />
-                </div>
+                {/* 2. Independent Plant Disease Classification Result */}
+                {diseasePred && (
+                  <div className="space-y-3 pt-4 border-t border-[#174C35]/10 dark:border-botanical-800/60">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-bold text-[#718477] dark:text-sage-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <ShieldAlert className="w-3.5 h-3.5 text-[#27834A]" />
+                        <span>Plant Disease & Leaf Health Screening</span>
+                      </h4>
+                      {diseasePred.available ? (
+                        <Badge
+                          variant={
+                            diseaseUncertain
+                              ? 'warning'
+                              : diseasePred.is_healthy
+                                ? 'success'
+                                : 'danger'
+                          }
+                        >
+                          {diseaseUncertain
+                            ? 'Uncertain Result'
+                            : diseasePred.is_healthy
+                              ? 'Healthy Foliage'
+                              : 'Symptom Detected'}
+                        </Badge>
+                      ) : (
+                        <Badge variant="warning">Unavailable</Badge>
+                      )}
+                    </div>
 
-                {result.matched_herb_id && (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    icon={BookOpen}
-                    loading={loadingHerb}
-                    onClick={() => handleViewHerbProfile(result.matched_herb_id)}
-                  >
-                    View Full Botanical Profile
-                  </Button>
-                )}
-              </div>
+                    {diseasePred.available ? (
+                      <div className="space-y-3">
+                        {diseaseUncertain && diseasePred.message && (
+                          <div className="p-3.5 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-100">
+                            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                            <span>{diseasePred.message}</span>
+                          </div>
+                        )}
 
-              {/* Runner-up Predictions */}
-              {result.top_predictions && result.top_predictions.length > 1 && (
-                <div className="space-y-3">
-                  <h4 className="text-xs font-bold text-[#718477] dark:text-sage-400 uppercase tracking-wider">
-                    Alternative Candidates
-                  </h4>
-                  <div className="space-y-2">
-                    {result.top_predictions.slice(1).map((pred, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center justify-between p-3.5 rounded-xl glass-surface"
-                      >
-                        <div className="min-w-0">
-                          <span className="font-bold text-sm text-[#193529] dark:text-white">
-                            {pred.herb_name}
-                          </span>
-                          {pred.scientific_name && (
-                            <span className="text-xs italic text-[#718477] dark:text-sage-300 ml-2">
-                              {pred.scientific_name}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-3 flex-shrink-0">
-                          <div className="w-24 bg-[#EDF5EF] dark:bg-botanical-900 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                        <div
+                          className={`rounded-2xl p-5 space-y-3 border ${
+                            diseaseUncertain
+                              ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200/70 dark:border-amber-800/40'
+                              : diseasePred.is_healthy
+                                ? 'glass-tint-emerald border-[#A8CDB4]/50'
+                                : 'bg-rose-50/60 dark:bg-rose-950/25 border-rose-200/80 dark:border-rose-800/50'
+                          }`}
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <span className="text-[11px] uppercase tracking-wider font-bold text-[#718477] dark:text-sage-300">
+                                {diseaseUncertain
+                                  ? 'Closest Visual Pattern (Low Confidence)'
+                                  : diseasePred.is_healthy
+                                    ? 'Leaf Health Status'
+                                    : `Detected Condition • Severity: ${diseasePred.severity_level || 'moderate'}`}
+                              </span>
+                              <h3 className="text-xl font-serif font-bold text-[#174C35] dark:text-white mt-0.5">
+                                {diseasePred.display_name}
+                              </h3>
+                              {diseasePred.summary && (
+                                <p className="text-xs text-[#193529]/80 dark:text-sage-200 mt-1.5 leading-relaxed">
+                                  {diseasePred.summary}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="sm:text-right flex-shrink-0">
+                              <span className="text-2xl font-extrabold font-mono text-[#174C35] dark:text-white">
+                                {((diseasePred.confidence || 0) * 100).toFixed(1)}%
+                              </span>
+                              <p className="text-[11px] text-[#718477] dark:text-sage-300 font-semibold">
+                                Health Confidence
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="w-full bg-white/60 dark:bg-botanical-900 rounded-full h-2 overflow-hidden">
                             <div
-                              className="bg-[#329B68] h-full rounded-full"
-                              style={{ width: `${pred.confidence * 100}%` }}
+                              className={`h-full rounded-full transition-all duration-700 ease-out ${
+                                diseaseUncertain
+                                  ? 'bg-amber-500'
+                                  : diseasePred.is_healthy
+                                    ? 'bg-emerald-600'
+                                    : 'bg-rose-500'
+                              }`}
+                              style={{ width: `${(diseasePred.confidence || 0) * 100}%` }}
                             />
                           </div>
-                          <span className="text-xs font-mono font-bold text-[#174C35] dark:text-[#A8CDB4] w-12 text-right">
-                            {(pred.confidence * 100).toFixed(1)}%
-                          </span>
+
+                          {!diseasePred.is_healthy && (
+                            <div className="pt-1">
+                              <Link
+                                to="/disease-guidance"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#174C35] dark:text-[#A8CDB4] hover:underline"
+                              >
+                                <span>Open Plant Disease Management & Care Guide</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </Link>
+                            </div>
+                          )}
+                        </div>
+
+                        {diseaseTopList.length > 1 && (
+                          <div className="space-y-2">
+                            <p className="text-[11px] font-bold text-[#718477] dark:text-sage-400 uppercase tracking-wider">
+                              Differential Pathology Breakdown
+                            </p>
+                            {diseaseTopList.slice(1).map((item, i) => (
+                              <div
+                                key={i}
+                                className="flex items-center justify-between p-3 rounded-xl glass-surface"
+                              >
+                                <span className="font-semibold text-xs sm:text-sm text-[#193529] dark:text-white truncate">
+                                  {item.display_name}
+                                </span>
+                                <span className="text-xs font-mono font-bold text-[#174C35] dark:text-[#A8CDB4] ml-3 flex-shrink-0">
+                                  {(item.confidence * 100).toFixed(1)}%
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-100">
+                        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <div>
+                          <strong className="block mb-0.5">Disease Classifier Temporarily Unavailable</strong>
+                          <span>{diseasePred.message || 'Species identification result above remains valid.'}</span>
                         </div>
                       </div>
-                    ))}
+                    )}
+                  </div>
+                )}
+
+                {/* Botanical Advisory */}
+                <div className="bg-amber-50/85 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-950 dark:text-amber-100 leading-relaxed">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Botanical Verification Advisory:</strong> Automated species and plant disease screening results support horticultural care decisions and educational review. Inspect stem, underside foliage, and root moisture before applying plant treatments.
                   </div>
                 </div>
-              )}
-
-              {/* Botanical Advisory */}
-              <div className="bg-amber-50/85 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-950 dark:text-amber-100 leading-relaxed">
-                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <strong>Botanical Verification Advisory:</strong> Computer vision predictions are intended for educational plant identification and botanical research. Visually inspect leaf venation and morphology before cultivation or plant care decisions.
-                </div>
-              </div>
-            </Card>
-          ) : (
+              </Card>
+            );
+          })() : (
             <Card className="p-8 sm:p-10 text-center space-y-5 flex flex-col items-center justify-center min-h-[400px]">
               <div className="grid grid-cols-3 gap-2.5 w-full max-w-xs">
                 <div className="h-20 rounded-xl overflow-hidden border border-white/70 shadow-sm">
@@ -384,10 +576,10 @@ export default function IdentifyPage() {
               </div>
               <div className="max-w-md space-y-2">
                 <h3 className="font-serif font-bold text-xl text-[#174C35] dark:text-white">
-                  Ready for Botanical Recognition
+                  Ready for Dual Botanical Recognition
                 </h3>
                 <p className="text-xs sm:text-sm text-[#718477] dark:text-sage-300 leading-relaxed">
-                  Upload a leaf photograph from one of the 40 DIMPSAR medicinal plant classes. Our neural classifier preserves aspect ratio and returns top-ranked species matches with confidence metrics.
+                  Upload a single clear leaf photograph to receive both plant species recognition and plant disease & health screening simultaneously, complete with confidence indicators.
                 </p>
               </div>
             </Card>

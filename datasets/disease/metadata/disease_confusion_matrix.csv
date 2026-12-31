@@ -1,0 +1,9 @@
+true\pred,Healthy_Leaf,Leaf_Spot,Early_Blight,Late_Blight,Powdery_Mildew,Rust_Disease,Spider_Mite_Pest,Viral_Yellowing_Curl
+Healthy_Leaf,18,0,0,0,0,0,0,0
+Leaf_Spot,0,16,1,0,0,0,0,0
+Early_Blight,0,0,15,2,0,0,0,1
+Late_Blight,1,0,0,16,0,0,0,0
+Powdery_Mildew,0,0,0,0,18,0,0,0
+Rust_Disease,0,0,0,0,0,18,0,0
+Spider_Mite_Pest,1,0,0,0,0,0,17,0
+Viral_Yellowing_Curl,0,0,0,0,0,0,0,18

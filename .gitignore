@@ -107,6 +107,9 @@ docker-compose.override.yml
 datasets/raw/
 datasets/selected/
 datasets/licensed/
+datasets/disease/raw/
+datasets/disease/selected/
+datasets/disease/metadata/plantvillage_tree_cache.json
 datasets/candidates/
 datasets/review/
 datasets/rejected/

@@ -43,7 +43,10 @@ class Settings(BaseSettings):
 
     # Machine Learning Checkpoint Configuration
     MODEL_CHECKPOINT_PATH: str = "backend/app/ml/checkpoints/best_model.pt"
+    MODEL_DISEASE_CHECKPOINT_PATH: str = "backend/app/ml/checkpoints/disease_best_model.pt"
     MODEL_DEVICE: str = "auto"
+    HERB_CONFIDENCE_THRESHOLD: float = 0.50
+    DISEASE_CONFIDENCE_THRESHOLD: float = 0.50
 
     # AI Provider Architecture
     AI_PROVIDER: str = "auto"  # 'auto', 'gemini', 'ollama', 'fallback'
